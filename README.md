@@ -1,0 +1,44 @@
+# Score Player
+
+Upload a photo or PDF of sheet music. AI reads the notes, redraws the score and plays it back, lighting up a piano keyboard as it goes.
+
+## Features
+
+- **Read scores with AI.** Photos or PDFs, up to 40 pages, read 3 pages at a time and joined into one score.
+- **Hear each part on its own instrument.** Piano, recorder, flute, violin, cello, clarinet, trumpet, organ or marimba, with an octave setting per part (soprano recorder sounds an octave higher than written).
+- **Practice tools.** Play solo only, accompaniment only, or everything, with tempo from 40% to 160% and looping.
+- **Make an accompaniment track.** Save the checked parts as an MP3, with an optional one-bar count-in.
+- **Fix mistakes.** Edit the ABC notation if the AI misreads a note.
+
+## AI reader
+
+On GitHub Pages (or any normal website), the page reads scores with **Google Gemini** using each visitor's own API key:
+
+1. Get a free key at https://aistudio.google.com/apikey
+2. Open "AI reader settings (Gemini)" on the page, paste the key and press Save.
+
+The key is stored only in that browser (localStorage) and is sent only to Google. Never put your own key into the code, because anyone could read it there. The model defaults to `gemini-flash-latest` and can be changed in the same panel.
+
+When the page is opened as an artifact inside claude.ai, it uses Claude instead and needs no key.
+
+## Publish on GitHub Pages
+
+1. Create a new public repository, for example `score-player`.
+2. Upload everything in this folder (keep the instrument folders as they are).
+3. Go to **Settings > Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, then Save.
+4. After a minute the site is live at `https://<your-username>.github.io/score-player/`.
+
+## Files
+
+- `index.html` is the whole app.
+- `piano/`, `flute/`, `violin/`, `cello/`, `clarinet/`, `trumpet/` hold the instrument recordings.
+- Libraries load from public CDNs: abcjs (score drawing and timing), pdf.js (PDF pages) and lamejs (MP3 encoding).
+
+## Credits and licenses
+
+- Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, CC BY 3.0.
+- Flute, violin, cello, clarinet, trumpet: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by Nicholas Brosowsky, CC BY 3.0.
+- Recorder, organ and marimba are synthesized in the browser.
+- [abcjs](https://github.com/paulrosen/abcjs) (MIT), [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [lamejs](https://github.com/zhuker/lamejs) (LGPL 3.0).
+
+Made by Hyeonho Henry Yu, Ph.D. If this tool helps you, you can [buy me a coffee](https://buymeacoffee.com/henryyu).
