@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Score Player</title>
-<meta name="claude:search" content="A web tool that reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
+<meta name="claude:search" content="A web tool that reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. The page is illustrated throughout with a friendly 3D music teacher character who waves, conducts, plays piano and ukulele, and bows. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
+<link rel="icon" type="image/png" href="chars/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -39,12 +40,28 @@ button:disabled{opacity:.45;cursor:default}
 .kb .b{fill:#16161a;stroke:#000}
 .kb .w.on,.kb .b.on{fill:var(--acc)}
 .kb .w,.kb .b{transition:fill .08s}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 24px}
+.heroimg{height:clamp(150px,24vw,250px);width:auto;margin-bottom:-34px;position:relative;z-index:1;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+@media(max-width:600px){.heroimg{height:150px;margin-bottom:-26px}}
+.chead{display:flex;align-items:flex-end;gap:14px;margin:28px 0 8px}.chead h3{margin:0 0 4px}.chead p{margin:0}
+.chead img{height:118px;width:auto;flex:none}
+.dropimg{height:104px;width:auto;margin-bottom:2px}
+.reader{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--mute)}
+.reader img{width:52px;height:52px;border-radius:50%;background:var(--card);border:1px solid var(--line);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.mp3top{display:flex;gap:12px;align-items:flex-end}.mp3top img{height:96px;width:auto;flex:none;margin-left:auto}
+.sch{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.sch h2{margin-bottom:12px}.sch img{height:96px;width:auto;flex:none}
+#pAv{width:44px;height:44px;border-radius:50%;background:#24242b;border:1px solid #34343c;flex:none}
+.bowimg{display:block;height:120px;width:auto;margin:0 auto 6px}
 .felt{height:4px;background:#7a1f2b;border-radius:2px;margin-bottom:6px}
 </style>
 <header class="band top">
   <div class="wrap">
-    <h1>Score Player</h1>
-    <p>Upload a photo or PDF of sheet music. AI reads the notes, redraws the score and plays it for you. You can also save just the accompaniment as an MP3.</p>
+    <div class="hero">
+      <div><h1>Score Player</h1>
+      <p>Upload a photo or PDF of sheet music. AI reads the notes, redraws the score and plays it for you. You can also save just the accompaniment as an MP3, or arrange the piece for other instruments.</p></div>
+      <img class="heroimg" src="chars/wave.webp" alt="Dr. Sally Kang waving hello" width="300" height="560">
+    </div>
     <div class="kb" aria-hidden="true"><div class="felt"></div><svg id="keys" viewBox="0 0 720 110"></svg></div>
   </div>
 </header>
@@ -96,6 +113,7 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
       <h2 id="up">1. Upload a score</h2>
       <label class="drop" id="drop">
         <input id="file" type="file" accept="image/*,application/pdf" multiple>
+        <img class="dropimg" src="chars/tablet.webp" alt="" width="140" height="300">
         <b>Choose photos or a PDF</b>
         <span>Several pages are fine. Up to 40 pages, read 3 at a time.</span>
       </label>
@@ -105,6 +123,7 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
         <button id="cancel" hidden>Stop</button>
       </div>
       <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+      <div class="reader" id="reader" hidden><img src="chars/listen-head.webp" alt=""><span>Dr. Kang is reading your score. Long scores take a while.</span></div>
       <div class="status" id="status" role="status"></div>
       <p class="note">AI can misread notes. Compare the redrawn score with your original and fix anything under "Edit ABC notation". Sharp, straight photos give the best results.</p>
       <p class="note" id="engineLine"></p>
@@ -116,11 +135,11 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
         <div class="row"><button id="gSave">Save</button><button id="gForget">Forget key</button><span class="status" id="gMsg"></span></div>
       </details>
 
-      <h3>2. Choose parts</h3>
+      <div class="chead"><img src="chars/binder.webp" alt="" width="150" height="300"><div><h3>2. Choose parts</h3><p class="note">Turn parts on or off and pick an instrument for each one.</p></div></div>
       <div class="row"><button id="pAll">All</button><button id="pSolo">Solo only</button><button id="pAcc">Accompaniment only</button></div>
       <div class="parts" id="parts"></div>
       <div class="mp3">
-        <b>Save the checked parts as an MP3</b>
+        <div class="mp3top"><b>Save the checked parts as an MP3</b><img src="chars/piano.webp" alt="" width="180" height="200"></div>
         <p class="note" style="margin:4px 0 0">Each part uses the instrument chosen above. Check only the piano parts to get an accompaniment track.</p>
         <label><input type="checkbox" id="countIn" checked> Add a one-bar count-in click</label>
         <div class="row" style="margin-top:10px"><button class="pri" id="mkMp3">Make MP3</button><button id="saveMp3" hidden>Save file</button></div>
@@ -128,7 +147,7 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
         <audio id="mp3Audio" controls hidden></audio>
       </div>
 
-      <h3>3. Arrange or transpose</h3>
+      <div class="chead"><img src="chars/conduct.webp" alt="" width="150" height="300"><div><h3>3. Arrange or transpose</h3></div></div>
       <p class="note" style="margin-top:0">Tell the page what each part was written for and what it should be played on. It moves the music to a key that fits the new instruments and redraws the score with the right clefs and transpositions.</p>
       <div class="arr" id="arr"></div>
       <label class="fld">Key<select id="arrKey"></select></label>
@@ -137,7 +156,7 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
       <div id="scratch" hidden></div>
     </section>
     <section aria-labelledby="sc">
-      <h2 id="sc">See and hear the score</h2>
+      <div class="sch"><h2 id="sc">See and hear the score</h2><img src="chars/ukulele.webp" alt="" width="150" height="300"></div>
       <div class="paper" id="paper"></div>
       <p class="sample" id="sampleTag">Sample score shown until you upload your own: Beethoven's "Ode to Joy" for recorder and piano.</p>
       <details>
@@ -163,13 +182,14 @@ footer a{color:var(--acc)}
 </style>
 <div class="player">
   <div class="row">
+    <img id="pAv" src="chars/point-head.webp" alt="" width="44" height="44">
     <button class="pri" id="play" aria-label="Play">Play</button>
     <button id="stop">Back to start</button>
     <label>Tempo <input type="range" id="tempo" min="40" max="160" value="100" aria-label="Tempo percent"><span id="bpmOut">100%</span></label>
     <label><input type="checkbox" id="loop"> Loop</label>
   </div>
 </div>
-<footer>If this tool helps you, you can <a href="https://buymeacoffee.com/henryyu">buy me a coffee</a> (buymeacoffee.com/henryyu).<br>Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a> by Alexander Holm, CC BY 3.0. Flute, violin, cello, clarinet and trumpet sounds: <a href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a> by Nicholas Brosowsky, CC BY 3.0. Recorder, organ and marimba are synthesized.</footer>
+<footer><img class="bowimg" src="chars/bow.webp" alt="" width="70" height="200">If this tool helps you, you can <a href="https://buymeacoffee.com/henryyu">buy me a coffee</a> (buymeacoffee.com/henryyu).<br>Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a> by Alexander Holm, CC BY 3.0. Flute, violin, cello, clarinet and trumpet sounds: <a href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a> by Nicholas Brosowsky, CC BY 3.0. Recorder, organ and marimba are synthesized.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.4.4/abcjs-basic-min.js"></script>
 <script>
@@ -352,7 +372,7 @@ async function ensureSounds(){if(usedInsts().every(k=>ready[k]))return;
 async function startPlay(){if(!tune)return;audio();await ensureSounds();if(!timer)makeTimer();timer.start();playing=true;syncBtn();}
 function pausePlay(){if(timer)timer.pause();playing=false;syncBtn();}
 function stopPlay(){if(timer){timer.stop();timer=null;}playing=false;clearCur();syncBtn();}
-function syncBtn(){const b=$('play');b.textContent=playing?'Pause':'Play';b.setAttribute('aria-label',b.textContent);}
+function syncBtn(){const b=$('play');b.textContent=playing?'Pause':'Play';b.setAttribute('aria-label',b.textContent);const av=$('pAv');if(av)av.src=playing?'chars/clap-head.webp':'chars/point-head.webp';}
 $('play').addEventListener('click',()=>playing?pausePlay():startPlay());
 $('stop').addEventListener('click',stopPlay);
 $('tempo').addEventListener('input',updateBpm);
@@ -600,7 +620,7 @@ $('read').addEventListener('click',async()=>{
  if(!images.length)return;
  const useClaude=!!claudeSample;
  if(!useClaude&&!gKey()){setStatus('Add your Gemini API key under "AI reader settings" first, or paste ABC notation under "Edit ABC notation".',true);$('gemini').open=true;return;}
- ctrl=new AbortController();$('read').disabled=true;$('cancel').hidden=false;
+ ctrl=new AbortController();$('read').disabled=true;$('cancel').hidden=false;$('reader').hidden=false;
  const n=images.length,nb=Math.ceil(n/BATCH);let abc='',done=0;setBar(0);
  try{
   if(useClaude){const lim=await claudeSample.limits?.();if(lim&&!lim.images)throw{code:'no_images'};}
@@ -621,7 +641,7 @@ $('read').addEventListener('click',async()=>{
  }catch(e){
   const c=e&&e.code,part=done?` (The music from the first ${done} of ${nb} batches is kept.)`:'';
   setStatus((c==='not_granted'?'AI use was not allowed.':c==='rate_limited'?'The AI is busy or the usage limit was reached. Try again in a minute.':c==='no_images'?'The AI cannot look at images right now.':c==='parse'?'The AI could not read this score. Try a sharper, straighter photo.':c==='bad_key'?'Gemini rejected the API key. Check it under "AI reader settings".':c==='bad_model'?'That Gemini model name was not found. Try gemini-flash-latest.':c==='gemini'?'Gemini returned an error: '+(e.message||'unknown'):(ctrl.signal.aborted?'Stopped.':'Something went wrong while reading. Please try again.'))+part,true);
- }finally{$('read').disabled=!images.length;$('cancel').hidden=true;setTimeout(()=>setBar(null),1500);}});
+ }finally{$('read').disabled=!images.length;$('cancel').hidden=true;$('reader').hidden=true;setTimeout(()=>setBar(null),1500);}});
 $('cancel').addEventListener('click',()=>ctrl&&ctrl.abort());
 
 /* ---------- start ---------- */
