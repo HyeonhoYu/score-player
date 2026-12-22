@@ -8,6 +8,7 @@ Upload a photo or PDF of sheet music. AI reads the notes, redraws the score and 
 - **Hear each part on its own instrument.** Piano, recorder, flute, violin, cello, clarinet, trumpet, organ or marimba, with an octave setting per part (soprano recorder sounds an octave higher than written).
 - **Practice tools.** Play solo only, accompaniment only, or everything, with tempo from 40% to 160% and looping.
 - **Make an accompaniment track.** Save the checked parts as an MP3, with an optional one-bar count-in.
+- **Arrange or transpose.** Tell it what each part was written for (concert pitch, B♭, F, E♭ and more) and what it should be played on (recorders, strings, winds, brass, voices, piano). It picks a key that fits the new instruments, keeps the parts in order, writes the right clefs and transpositions, and marks any note that is still out of range in red. You can also choose the key yourself.
 - **Fix mistakes.** Edit the ABC notation if the AI misreads a note.
 
 ## AI reader

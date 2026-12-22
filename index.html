@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Score Player</title>
-<meta name="claude:search" content="A web tool that reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, and the checked parts can be saved as an MP3 accompaniment track. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
+<meta name="claude:search" content="A web tool that reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -80,6 +80,10 @@ h3{font-size:17px;margin:28px 0 8px}
 .mp3 label{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
 .paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:260px;box-shadow:0 18px 40px -28px rgba(0,0,0,.35)}
 .paper .abcjs-cur{fill:var(--acc);stroke:var(--acc)}
+.paper .oor{fill:#d32f2f;stroke:#d32f2f}
+.arow{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px}
+.arow label{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:8px;font-size:14px}
+.arow select,#arrKey{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font-size:16px;width:100%}
 .paper svg{max-width:100%}
 .sample{font-size:13px;color:var(--mute);margin:8px 0 0}
 details{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card)}
@@ -123,6 +127,14 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
         <div class="status" id="mp3Status" role="status"></div>
         <audio id="mp3Audio" controls hidden></audio>
       </div>
+
+      <h3>3. Arrange or transpose</h3>
+      <p class="note" style="margin-top:0">Tell the page what each part was written for and what it should be played on. It moves the music to a key that fits the new instruments and redraws the score with the right clefs and transpositions.</p>
+      <div class="arr" id="arr"></div>
+      <label class="fld">Key<select id="arrKey"></select></label>
+      <div class="row"><button class="pri" id="arrGo">Arrange</button><button id="arrBack" hidden>Back to original</button></div>
+      <div class="status" id="arrMsg" role="status"></div>
+      <div id="scratch" hidden></div>
     </section>
     <section aria-labelledby="sc">
       <h2 id="sc">See and hear the score</h2>
@@ -264,7 +276,7 @@ function parseVoices(abc){
  for(const ln of lines){
   const m=ln.match(/^\s*V:\s*(\S+)(.*)$/);
   if(m){const id=m[1],rest=m[2];if(!defs.has(id))defs.set(id,{id,name:''});
-   const nm=rest.match(/(?:name|nm)\s*=\s*"([^"]*)"/);if(nm&&!defs.get(id).name)defs.get(id).name=nm[1];
+   const nm=rest.match(/(?:name|nm)\s*=\s*"([^"]*)"/);if(nm&&!defs.get(id).name)defs.get(id).name=nm[1];if(/transpose\s*=/.test(rest))defs.get(id).tr=true;
    ranges.push({at:pos,id});}
   const re=/\[V:\s*([^\]\s]+)[^\]]*\]/g;let im;
   while((im=re.exec(ln))){const id=im[1];if(!defs.has(id))defs.set(id,{id,name:''});ranges.push({at:pos+im.index,id});}
@@ -313,8 +325,8 @@ function render(abc){
  if(!(tune&&tune.lines&&tune.lines.length)){tune=null;setStatus('Could not draw this score. Please check the ABC notation.',true);return false;}
  try{tune.setUpAudio();}catch(e){}
  curAbc=abc;baseBpm=(tune.getBpm&&tune.getBpm())||100;updateBpm();
- const pv=parseVoices(abc);const keep=voices.map(v=>v.id).join()===pv.list.map(v=>v.id).join();
- const old=vById;pv.list.forEach((v,i)=>{const o=keep&&old[v.id];v.inst=o?o.inst:guessInst(v,i);v.oct=o?o.oct:(v.inst==='recorder'?1:0);});
+ const pv=parseVoices(abc);const keep=!freshVoices&&voices.map(v=>v.id).join()===pv.list.map(v=>v.id).join();
+ const old=vById;pv.list.forEach((v,i)=>{const o=keep&&old[v.id];v.inst=o?o.inst:guessInst(v,i);v.oct=o?o.oct:(v.inst==='recorder'&&!v.tr&&!freshVoices&&!/alto|tenor|bass|treble/i.test(v.name)?1:0);});
  voices=pv.list;vById={};for(const v of voices)vById[v.id]=v;voiceRanges=pv.ranges;if(!keep)enabled=new Set(voices.map(v=>v.id));drawParts();
  resetMp3();
  try{localStorage.setItem('scorePlayer.abc',abc);}catch(e){}
@@ -391,8 +403,107 @@ $('saveMp3').addEventListener('click',async()=>{if(!mp3Blob)return;const st=$('m
  try{await dl.save({filename:mp3Name,data:mp3Blob});st.textContent='Saved.';}
  catch(e){st.textContent=e&&e.code==='declined'?'Save cancelled.':e&&e.code==='host_unavailable'?'This app cannot save files. Open the page in a browser or on a computer.':'Could not save. Please try again in a moment.';}});
 
+/* ---------- arrange / transpose ---------- */
+/* written-to-sounding offsets in semitones */
+const SRC=[['c','Concert pitch (C)',0],['bb','B♭ (clarinet, trumpet, soprano sax)',-2],['a','A (clarinet in A)',-3],['eb','E♭ (E♭ clarinet)',3],['f','F (horn, English horn)',-7],['easax','E♭ alto sax',-9],['bbt','B♭ tenor sax, bass clarinet',-14],['ebb','E♭ baritone sax',-21],['o-','Sounds an octave lower (guitar, double bass, tenor voice)',-12],['o+','Sounds an octave higher (piccolo, soprano or bass recorder)',12]];
+/* target: key, label, lowest and highest sounding MIDI note, sounding minus written, clef */
+const TGT=[['srec','Soprano recorder',72,98,12,'treble'],['arec','Alto recorder',65,91,0,'treble'],['trec','Tenor recorder',60,86,0,'treble'],['brec','Bass recorder',53,79,12,'bass'],
+ ['flute','Flute',60,96,0,'treble'],['oboe','Oboe',58,91,0,'treble'],['clar','Clarinet in B♭',50,89,-2,'treble'],['asax','Alto sax in E♭',49,80,-9,'treble'],['tsax','Tenor sax in B♭',44,75,-14,'treble'],
+ ['tpt','Trumpet in B♭',52,82,-2,'treble'],['horn','Horn in F',41,77,-7,'treble'],['tbn','Trombone',40,72,0,'bass'],
+ ['vln','Violin',55,93,0,'treble'],['vla','Viola',48,81,0,'alto'],['vc','Cello',36,76,0,'bass'],['cb','Double bass',28,67,-12,'bass'],['gtr','Guitar',40,83,-12,'treble'],
+ ['sopv','Soprano voice',60,81,0,'treble'],['altv','Alto voice',53,74,0,'treble'],['tenv','Tenor voice',48,69,-12,'treble'],['basv','Bass voice',40,64,0,'bass'],
+ ['pnoR','Piano right hand',48,96,0,'treble'],['pnoL','Piano left hand',21,72,0,'bass'],['xx','Leave this part out']];
+const TG=Object.fromEntries(TGT.map(t=>[t[0],t])),SR=Object.fromEntries(SRC.map(s=>[s[0],s]));
+const IVL=['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4th','tritone','perfect 5th','minor 6th','major 6th','minor 7th','major 7th','octave'];
+let origAbc='',origVoices=[],arrState={},arrRanges=null,freshVoices=false;
+function guessSrc(v){const s=(v.name+' ').toLowerCase();
+ if(/bass clar|tenor sax/.test(s))return 'bbt';if(/bari/.test(s))return 'ebb';if(/alto sax/.test(s))return 'easax';
+ if(/clar.*\bin a\b|\ba clar/.test(s))return 'a';if(/e♭ clar|eb clar/.test(s))return 'eb';
+ if(/english horn|cor anglais|\bhorn/.test(s))return 'f';if(/clar|trumpet|tpt|cornet|flugel|soprano sax/.test(s))return 'bb';
+ if(/guitar|double bass|contrabass|tenor voice|\btenor\b(?!.*recorder)/.test(s))return 'o-';
+ if(/piccolo|glock|soprano rec|descant|bass rec/.test(s)||/^recorder\s*$/.test(s.trim()))return 'o+';
+ return 'c';}
+function guessTgt(v,i){const s=(v.name+' ').toLowerCase();
+ const m=[[/soprano rec|descant|^recorder\s*$/,'srec'],[/alto rec/,'arec'],[/tenor rec/,'trec'],[/bass rec/,'brec'],[/flute|piccolo/,'flute'],[/oboe/,'oboe'],[/clar/,'clar'],[/alto sax/,'asax'],[/tenor sax/,'tsax'],[/trumpet|tpt|cornet/,'tpt'],[/horn/,'horn'],[/trombone|tbn/,'tbn'],[/violin|vln/,'vln'],[/viola/,'vla'],[/cello|vc\b/,'vc'],[/double bass|contrabass/,'cb'],[/guitar/,'gtr'],[/soprano|voice|vocal/,'sopv'],[/alto/,'altv'],[/tenor/,'tenv'],[/left|lh\b/,'pnoL'],[/piano|pno|right|rh\b/,'pnoR']];
+ for(const [re,k] of m)if(re.test(s.trim()))return k;return i===0?'flute':'pnoR';}
+function opts(sel,list,val){for(const it of list){const o=document.createElement('option');o.value=it[0];o.textContent=it[1];sel.appendChild(o);}sel.value=val;}
+function drawArr(){const box=$('arr');box.textContent='';
+ origVoices.forEach((v,i)=>{const sk=v.id+'|'+v.name,st=arrState[sk]||(arrState[sk]={src:guessSrc(v),tgt:guessTgt(v,i)});
+  const row=document.createElement('div');row.className='arow';
+  const h=document.createElement('b');h.textContent=v.name||('Part '+v.id);
+  const a=document.createElement('label');a.textContent='Written for';const sa=document.createElement('select');opts(sa,SRC,st.src);sa.addEventListener('change',()=>st.src=sa.value);a.appendChild(sa);
+  const b=document.createElement('label');b.textContent='Play on';const sb=document.createElement('select');opts(sb,TGT,st.tgt);sb.addEventListener('change',()=>st.tgt=sb.value);b.appendChild(sb);
+  row.append(h,a,b);box.appendChild(row);});
+ $('arrGo').disabled=!origVoices.length;}
+(()=>{const s=$('arrKey');const o=document.createElement('option');o.value='auto';o.textContent='Automatic: best fit for the new instruments';s.appendChild(o);
+ for(let k=12;k>=-12;k--){if(!k)continue;const e=document.createElement('option');e.value=String(k);e.textContent=`${k>0?'Up':'Down'} a ${IVL[Math.abs(k)]} (${k>0?'+':''}${k})`;s.appendChild(e);}
+ const z=document.createElement('option');z.value='0';z.textContent='Same key (only change instruments)';s.insertBefore(z,s.children[1]);})();
+/* split ABC into header and one body per voice */
+function splitAbc(abc){const lines=abc.split('\n'),head=[],body={},order=[];let i=0;
+ for(;i<lines.length;i++){const l=lines[i];if(/^V:/.test(l))continue;head.push(l);if(/^K:/.test(l)){i++;break;}}
+ let cur=null;
+ for(;i<lines.length;i++){const l=lines[i],m=l.match(/^V:\s*(\S+)(.*)$/);
+  if(m){cur=m[1];if(!body[cur]){body[cur]=[];order.push(cur);}continue;}
+  if(cur==null){cur=origVoices[0]?.id||'1';if(!body[cur]){body[cur]=[];order.push(cur);}}
+  body[cur].push(l);}
+ return {head:head.filter(l=>!/^V:/.test(l)),body,order};}
+const KEYPC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},MODE={'':0,maj:0,ion:0,m:3,min:3,aeo:3,dor:10,phr:8,lyd:7,mix:5,loc:1};
+function keyFifths(k){const m=(k||'C').trim().match(/^([A-G])([#b]?)\s*([a-zA-Z]*)/);if(!m)return 0;
+ let pc=KEYPC[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);const md=(m[3]||'').toLowerCase().slice(0,3);pc+=MODE[md==='m'?'m':md]??0;
+ pc=((pc%12)+12)%12;return [0,-5,2,-3,4,-1,6,1,-4,3,-2,5][pc];}
+function voiceKey(v,sp){const b=(sp.body[v]||[]).find(l=>/^K:/.test(l));const h=sp.head.find(l=>/^K:/.test(l));return ((b||h||'K:C').slice(2).split('%')[0]).trim();}
+function sourceNotes(){/* written MIDI pitches per original voice */
+ const objs=ABCJS.renderAbc('scratch',origAbc);const t0=objs[0];try{t0.setUpAudio();}catch(e){}
+ const pv=parseVoices(origAbc),ranges=pv.ranges,at=ch=>{let id=ranges[0]?.id||pv.list[0].id;for(const r of ranges){if(r.at<=ch)id=r.id;else break;}return id;};
+ const tc=new ABCJS.TimingCallbacks(t0,{qpm:100}),out={};
+ for(const e of tc.noteTimings||[])for(const m of e.midiPitches||[]){const id=at(m.startChar??e.startChar);(out[id]=out[id]||[]).push(m.pitch);}
+ return out;}
+function fitOctave(notes,lo,hi){let best=null;for(const o of [0,-12,12,-24,24]){let n=0;for(const p of notes)if(p+o<lo||p+o>hi)n++;if(!best||n<best.n)best={o,n};}return best;}
+/* keep parts in their original order: penalize a higher part ending up below a lower one */
+function crossPen(plan,conc,g,oct){let p=0;const med=id=>{const a=[...conc[id]].sort((x,y)=>x-y);return a.length?a[a.length>>1]+g+oct[id]:null;};
+ for(let i=0;i+1<plan.length;i++){const a=med(plan[i].v.id),b=med(plan[i+1].v.id);if(a!=null&&b!=null&&b>a+2)p+=4;}return p;}
+function arrange(){
+ const sp=splitAbc(origAbc),src=sourceNotes(),plan=origVoices.map(v=>({v,st:arrState[v.id+'|'+v.name]})).filter(x=>x.st&&x.st.tgt!=='xx');
+ if(!plan.length)return {err:'Choose an instrument to play at least one part.'};
+ const conc={};for(const {v,st} of plan)conc[v.id]=(src[v.id]||[]).map(p=>p+SR[st.src][2]);
+ const k0=keyFifths(voiceKey(plan[0].v.id,sp)),srcFifths0=k0;
+ const tryShift=g=>{let out=0,pen=0;const oct={};
+  for(const {v,st} of plan){const T=TG[st.tgt],f=fitOctave(conc[v.id].map(p=>p+g),T[2],T[3]);oct[v.id]=f.o;out+=f.n;pen+=Math.abs(f.o)/12*3;
+   const wpc=((keyPcFromFifths(srcFifths0)+SR[plan[0].st.src][2]+g-T[4])%12+12)%12;pen+=Math.max(0,Math.abs([0,-5,2,-3,4,-1,6,1,-4,3,-2,5][wpc])-2)*.6;}
+  pen+=crossPen(plan,conc,g,oct);return {g,out,pen,oct,score:out*10+pen+Math.abs(g)*.08};};
+ const sel=$('arrKey').value;let best;
+ if(sel==='auto'){for(let g=-6;g<=6;g++){const r=tryShift(g);if(!best||r.score<best.score)best=r;}}else best=tryShift(+sel);
+ const head=sp.head.filter(l=>!/^K:/.test(l)),defs=[],bodies=[],used={};arrRanges={};let firstKey='C';
+ plan.forEach(({v,st},i)=>{const T=TG[st.tgt],n=i+1;used[T[1]]=(used[T[1]]||0)+1;
+  const steps=SR[st.src][2]+best.g+best.oct[v.id]-T[4];
+  const bl=[...(sp.body[v.id]||[])];while(bl.length&&(/^K:/.test(bl[0])||!bl[0].trim()))bl.shift();
+  const one=[...head,'K:'+voiceKey(v.id,sp),...bl].join('\n');
+  let res=one;if(steps){const vo=ABCJS.renderAbc('scratch',one);res=ABCJS.strTranspose(one,vo,steps);}
+  const rl=res.split('\n'),ki=rl.findIndex(l=>/^K:/.test(l)),key=(rl[ki]||'K:C').slice(2).trim();if(i===0)firstKey=key;
+  defs.push({n,T,key,body:rl.slice(ki+1).filter(l=>!/^V:/.test(l)).join('\n')});arrRanges[String(n)]=[T[2],T[3]];});
+ const count={};
+ const vlines=defs.map(d=>{const nm=used[d.T[1]]>1?`${d.T[1]} ${count[d.T[1]]=(count[d.T[1]]||0)+1}`:d.T[1];
+  return {def:`V:${d.n} name="${nm}" clef=${d.T[5]}${d.T[4]?` transpose=${d.T[4]}`:''}`,body:`V:${d.n}\nK:${d.key.replace(/\s*clef=\S+/,'')} clef=${d.T[5]}\n${d.body}`};});
+ const abc=[...head,'K:'+firstKey.replace(/\s*clef=\S+/,''),...vlines.map(x=>x.def),...vlines.map(x=>x.body)].join('\n');
+ return {abc,g:best.g,out:best.out};}
+function keyPcFromFifths(f){return ((f*7)%12+12)%12;}
+function markRange(){if(!arrRanges||!tune)return 0;let n=0;
+ const tc=new ABCJS.TimingCallbacks(tune,{qpm:100});
+ for(const e of tc.noteTimings||[]){for(const m of e.midiPitches||[]){const id=voiceAt(m.startChar??e.startChar),r=arrRanges[id];if(!r)continue;
+  if(m.pitch<r[0]||m.pitch>r[1]){n++;const ix=(e.startCharArray||[]).indexOf(m.startChar);const els=ix>=0?e.elements[ix]:null;if(els)for(const el of els)el.classList.add('oor');}}}
+ return n;}
+$('arrGo').addEventListener('click',()=>{const msg=$('arrMsg');
+ if(!origAbc){msg.textContent='Load a score first.';return;}
+ try{const r=arrange();if(r.err){msg.textContent=r.err;return;}
+  freshVoices=true;const keepOrig=origAbc;$('abc').value=r.abc;$('sampleTag').hidden=true;render(r.abc);origAbc=keepOrig;freshVoices=false;
+  const n=markRange();$('arrBack').hidden=false;
+  msg.textContent=(r.g?`Moved ${r.g>0?'up':'down'} a ${IVL[Math.abs(r.g)]}. `:'Kept the same key. ')+(n?`${n} note${n>1?'s are':' is'} outside the new instruments' range and shown in red. Try another key or instrument, or fix them under "Edit ABC notation".`:'Every note fits the new instruments.');
+ }catch(e){msg.textContent='Could not arrange this score. Check the ABC notation and try again.';}});
+$('arrBack').addEventListener('click',()=>{arrRanges=null;setAbc(origAbc,false);$('arrBack').hidden=true;$('arrMsg').textContent='Back to the original score.';});
+
 /* ---------- ABC editor ---------- */
-function setAbc(abc,isSample){$('abc').value=abc;$('sampleTag').hidden=!isSample;return render(abc);}
+function setAbc(abc,isSample){$('abc').value=abc;$('sampleTag').hidden=!isSample;arrRanges=null;const ok=render(abc);
+ if(ok){origAbc=abc;origVoices=voices.map(v=>({id:v.id,name:v.name}));for(const k in arrState)if(!origVoices.some(v=>v.id+'|'+v.name===k))delete arrState[k];drawArr();$('arrBack').hidden=true;$('arrMsg').textContent='';}return ok;}
 $('apply').addEventListener('click',()=>{if(setAbc($('abc').value,false))setStatus('Your edits were applied.');});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('abc').value);$('copyMsg').textContent='Copied.';}catch(e){$('abc').select();$('copyMsg').textContent='Selected. Copy it manually.';}});
 
@@ -432,9 +543,9 @@ drop.addEventListener('drop',e=>takeFiles(e.dataTransfer.files));
 /* ---------- AI reading, in batches ---------- */
 let ctrl=null;
 const RULES=`Rules:
-- Use ABC notation v2.1. Keep exact pitches, octaves, accidentals, rhythms, rests, ties, chords ([CEG]), triplets, repeats (|: :|, [1 [2) and bar lines.
+- Use ABC notation v2.1. Copy every part exactly as printed (written pitch, never converted to concert pitch), with its own key signature as a K: line right after its V: line when it differs from the header. Keep exact pitches, octaves, accidentals, rhythms, rests, ties, chords ([CEG]), triplets, repeats (|: :|, [1 [2) and bar lines.
 - Give every staff its own voice and write every voice for every bar. Name voices so a player can tell solo from accompaniment:
-  the solo/melody part is named by the instrument printed on the score in English (e.g. name="Recorder", name="Flute", name="Violin", name="Voice"; name="Solo" only if no instrument is shown), piano right hand name="Piano RH", piano left hand name="Piano LH" with clef=bass. A piano-only piece uses just Piano RH and Piano LH.
+  every part is named by the instrument printed on the score in English, including the key of transposing instruments and a number when there are several (e.g. name="Clarinet in Bb 1", name="Horn in F", name="Alto Recorder", name="Violin", name="Voice"; name="Solo" only if no instrument is shown), piano right hand name="Piano RH", piano left hand name="Piano LH" with clef=bass. A piano-only piece uses just Piano RH and Piano LH.
 - Keep dynamics as decorations right before the note where they appear: !pp! !p! !mp! !mf! !f! !ff!, and hairpins as !crescendo(! ... !crescendo)! or !diminuendo(! ... !diminuendo)!. Put each dynamic in the voice it belongs to (for piano, in both hands).
 - Ignore lyrics and fingering; do not invent notes. Bar counts must line up across voices.`;
 const FIRST=(a,b,n)=>`You are an expert music engraver doing optical music recognition.
