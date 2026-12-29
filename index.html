@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Score Player</title>
-<meta name="claude:search" content="A web tool that reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. The page is illustrated throughout with a friendly 3D music teacher character who dresses in bright outfits and waves, conducts, plays the tambourine, claps and bows. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
+<meta name="claude:search" content="A web tool that reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. The page is illustrated throughout with a friendly 3D music teacher character who dresses in bright outfits and waves, conducts, plays the tambourine, claps and bows. It can also show recorder (Baroque or German) and saxophone fingering diagrams under the notes and live while the music plays. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
 <link rel="icon" type="image/png" href="chars/icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
@@ -53,6 +53,15 @@ button:disabled{opacity:.45;cursor:default}
 .sch{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.sch h2{margin-bottom:12px}.sch img{height:96px;width:auto;flex:none}
 #pAv{width:44px;height:44px;border-radius:50%;background:#24242b;border:1px solid #34343c;flex:none}
 .dressimg{display:block;height:230px;width:auto;margin:28px auto 0}@media(max-width:820px){.dressimg{display:none}}
+.fbox{margin-top:12px;padding:14px;border-radius:12px;border:1px solid var(--line)}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
+.frow select,#fSys{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font-size:16px;width:100%}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.fpanel{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;background:#fff;color:#16171a;border:1px solid #d8d9de;border-radius:14px;box-shadow:0 14px 40px -12px rgba(0,0,0,.4);padding:10px 12px 6px;max-width:calc(100vw - 24px)}
+.fcards{display:flex;gap:16px;overflow-x:auto}.fcard{display:grid;justify-items:center;gap:2px;min-width:74px;font-size:13px;text-align:center}.fcard b{font-size:12px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fpic svg{display:block;height:132px;width:auto}.fpic{min-height:132px;display:flex;align-items:center;color:#c62828;font-size:12px;max-width:100px}
+.fleg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:11px;color:#5d6068;margin-top:4px}.fleg span{display:inline-flex;align-items:center;gap:3px}.fleg button{margin-left:auto;min-height:28px;padding:0 10px;background:#f1f2f4;color:#16171a;border-color:#d8d9de}
+@media(max-width:600px){.fpanel{bottom:calc(112px + env(safe-area-inset-bottom));right:8px}.fpic svg{height:104px}.fpic{min-height:104px}}
 .bowimg{display:block;height:120px;width:auto;margin:0 auto 6px}
 .felt{height:4px;background:#7a1f2b;border-radius:2px;margin-bottom:6px}
 </style>
@@ -139,6 +148,15 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
       <div class="chead"><img src="chars/wave.webp?v=2" alt="" width="150" height="300"><div><h3>2. Choose parts</h3><p class="note">Turn parts on or off and pick an instrument for each one.</p></div></div>
       <div class="row"><button id="pAll">All</button><button id="pSolo">Solo only</button><button id="pAcc">Accompaniment only</button></div>
       <div class="parts" id="parts"></div>
+      <div class="fbox">
+        <b>Fingering charts</b>
+        <p class="note" style="margin:4px 0 8px">Show recorder or saxophone fingerings for a part, under the notes and live while it plays. Tap any note in the score to see its fingering.</p>
+        <div id="fparts"></div>
+        <label class="fld">Recorder fingering<select id="fSys"><option value="b">Baroque (English): most school recorders</option><option value="g">German</option></select></label>
+        <p class="note" style="margin:-4px 0 6px">Not sure? Look under the thumb hole on the back: B means Baroque, G means German.</p>
+        <label class="chk"><input type="checkbox" id="fUnder"> Show fingerings under the notes</label>
+        <label class="chk"><input type="checkbox" id="fLive"> Show the fingering live while playing</label>
+      </div>
       <div class="mp3">
         <div class="mp3top"><b>Save the checked parts as an MP3</b><img src="chars/case.webp?v=2" alt="" width="150" height="300"></div>
         <p class="note" style="margin:4px 0 0">Each part uses the instrument chosen above. Check only the piano parts to get an accompaniment track.</p>
@@ -182,6 +200,10 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
 footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 24px}
 footer a{color:var(--acc)}
 </style>
+<div class="fpanel" id="fpanel" hidden role="region" aria-label="Fingering">
+  <div id="fcards" class="fcards"></div>
+  <div class="fleg"><span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#1b1c20"/></svg> covered</span><span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#fff" stroke="#1b1c20"/></svg> open</span><span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#fff" stroke="#1b1c20"/><path d="M1 5A4 4 0 0 0 9 5Z" fill="#1b1c20"/></svg> pinched thumb</span><span><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1.5" fill="#2448d8"/></svg> sax key</span><button id="fclose" aria-label="Close fingering panel">×</button></div>
+</div>
 <div class="player">
   <div class="row">
     <img id="pAv" src="chars/point-head.webp?v=2" alt="" width="44" height="44">
@@ -298,14 +320,14 @@ function parseVoices(abc){
  for(const ln of lines){
   const m=ln.match(/^\s*V:\s*(\S+)(.*)$/);
   if(m){const id=m[1],rest=m[2];if(!defs.has(id))defs.set(id,{id,name:''});
-   const nm=rest.match(/(?:name|nm)\s*=\s*"([^"]*)"/);if(nm&&!defs.get(id).name)defs.get(id).name=nm[1];if(/transpose\s*=/.test(rest))defs.get(id).tr=true;
+   const nm=rest.match(/(?:name|nm)\s*=\s*"([^"]*)"/);if(nm&&!defs.get(id).name)defs.get(id).name=nm[1];{const tm=rest.match(/transpose\s*=\s*(-?\d+)/);if(tm){defs.get(id).tr=true;defs.get(id).trVal=+tm[1];}}
    ranges.push({at:pos,id});}
   const re=/\[V:\s*([^\]\s]+)[^\]]*\]/g;let im;
   while((im=re.exec(ln))){const id=im[1];if(!defs.has(id))defs.set(id,{id,name:''});ranges.push({at:pos+im.index,id});}
   pos+=ln.length+1;}
  if(!defs.size)defs.set('1',{id:'1',name:''});
  return {list:[...defs.values()],ranges};}
-function voiceAt(ch){if(ch==null||!voiceRanges.length)return voices[0]?.id;let id=voiceRanges[0].id;for(const r of voiceRanges){if(r.at<=ch)id=r.id;else break;}return id;}
+function voiceAt(ch){if(ch==null||!voiceRanges.length)return voices[0]?.id;ch-=charShift;let id=voiceRanges[0].id;for(const r of voiceRanges){if(r.at<=ch)id=r.id;else break;}return id;}
 function isAcc(v,i){const s=(v.name+' '+v.id).toLowerCase();
  if(/solo|vocal|voice|sop|alto|ten|melod|recorder|violin|vln|flute|fl\b|clar|sax|trumpet|tpt|cello|vc|horn|oboe|독주|솔로|노래|리코더/.test(s)&&!/pno|piano/.test(s))return false;
  if(/pno|piano|acc|rh|lh|반주|피아노|right|left|bass/.test(s))return true;
@@ -340,16 +362,19 @@ async function loadUsed(onProg){const list=usedInsts();let tot=0,done={};for(con
 /* ---------- score & playback ---------- */
 let tune=null,curAbc='',timer=null,playing=false,curEls=[],msPerMeasure=2000,msPerWhole=2000,baseBpm=100;
 function clearCur(){for(const e of curEls)e.classList.remove('abcjs-cur');curEls=[];}
+let charShift=0;
 function render(abc){
- stopPlay();clearCur();
- const objs=ABCJS.renderAbc('paper',abc,{responsive:'resize',add_classes:true,paddingtop:8,paddingbottom:8});
+ stopPlay();clearCur();if($('fpanel'))clearPanel();
+ const pv=parseVoices(abc);const keep=!freshVoices&&voices.map(v=>v.id).join()===pv.list.map(v=>v.id).join();
+ const old=vById;pv.list.forEach((v,i)=>{const o=keep&&old[v.id];v.inst=o?o.inst:guessInst(v,i);v.oct=o?o.oct:(v.inst==='recorder'&&!v.tr&&!freshVoices&&!/alto|tenor|bass|treble/i.test(v.name)?1:0);});
+ const fv=pv.list.map(v=>fSet.under&&fingOf(v)!=='none'),pre=fv.some(Boolean)?(fv.slice(0,-1).some(Boolean)?'%%sysstaffsep 128\n':'')+'%%staffsep '+(fv[fv.length-1]?168:96)+'\n':'';
+ const objs=ABCJS.renderAbc('paper',pre+abc,{responsive:'resize',add_classes:true,paddingtop:8,paddingbottom:pre?96:8,clickListener:noteClick,selectionColor:'#2448d8'});
  tune=objs&&objs[0];
  if(!(tune&&tune.lines&&tune.lines.length)){tune=null;setStatus('Could not draw this score. Please check the ABC notation.',true);return false;}
  try{tune.setUpAudio();}catch(e){}
- curAbc=abc;baseBpm=(tune.getBpm&&tune.getBpm())||100;updateBpm();
- const pv=parseVoices(abc);const keep=!freshVoices&&voices.map(v=>v.id).join()===pv.list.map(v=>v.id).join();
- const old=vById;pv.list.forEach((v,i)=>{const o=keep&&old[v.id];v.inst=o?o.inst:guessInst(v,i);v.oct=o?o.oct:(v.inst==='recorder'&&!v.tr&&!freshVoices&&!/alto|tenor|bass|treble/i.test(v.name)?1:0);});
- voices=pv.list;vById={};for(const v of voices)vById[v.id]=v;voiceRanges=pv.ranges;if(!keep)enabled=new Set(voices.map(v=>v.id));drawParts();
+ charShift=pre.length;curAbc=abc;baseBpm=(tune.getBpm&&tune.getBpm())||100;updateBpm();
+ voices=pv.list;vById={};for(const v of voices)vById[v.id]=v;voiceRanges=pv.ranges;if(!keep)enabled=new Set(voices.map(v=>v.id));drawParts();drawFParts();
+ try{drawUnder();}catch(e){}
  resetMp3();
  try{localStorage.setItem('scorePlayer.abc',abc);}catch(e){}
  return true;}
@@ -366,14 +391,14 @@ function onEvent(ev){
  for(const grp of ev.elements||[])for(const el of grp){el.classList.add('abcjs-cur');curEls.push(el);}
  const c=audio();
  for(const m of ev.midiPitches||[]){const v=vById[voiceAt(m.startChar??ev.startChar)];if(!v||!enabled.has(v.id))continue;
-  const ms=noteMs(m),p=m.pitch+12*v.oct;voiceNote(c,master,c.currentTime+.01,p,ms/1000,(m.volume||90)/127,v.inst);lightKey(p,ms);}}
+  const ms=noteMs(m),p=m.pitch+12*v.oct;voiceNote(c,master,c.currentTime+.01,p,ms/1000,(m.volume||90)/127,v.inst);lightKey(p,ms);if(fingOf(v)!=='none')showFing(v,m.pitch);}}
 function loadStatus(n,total){const b=$('play');if(n<total){b.textContent=`Loading sounds ${Math.round(n/total*100)}%`;}else syncBtn();}
 async function ensureSounds(){if(usedInsts().every(k=>ready[k]))return;
  const b=$('play');b.disabled=true;try{await loadUsed(loadStatus);}finally{b.disabled=false;syncBtn();}
  if(!usedInsts().every(k=>ready[k]))setStatus('Some instrument sounds failed to load, so basic sounds are used instead.',true);}
 async function startPlay(){if(!tune)return;audio();await ensureSounds();if(!timer)makeTimer();timer.start();playing=true;syncBtn();}
 function pausePlay(){if(timer)timer.pause();playing=false;syncBtn();}
-function stopPlay(){if(timer){timer.stop();timer=null;}playing=false;clearCur();syncBtn();}
+function stopPlay(){if(timer){timer.stop();timer=null;}playing=false;clearCur();syncBtn();if($('fpanel'))clearPanel();}
 function syncBtn(){const b=$('play');b.textContent=playing?'Pause':'Play';b.setAttribute('aria-label',b.textContent);const av=$('pAv');if(av)av.src=playing?'chars/clap-head.webp?v=2':'chars/point-head.webp?v=2';}
 $('play').addEventListener('click',()=>playing?pausePlay():startPlay());
 $('stop').addEventListener('click',stopPlay);
@@ -522,6 +547,92 @@ $('arrGo').addEventListener('click',()=>{const msg=$('arrMsg');
   msg.textContent=(r.g?`Moved ${r.g>0?'up':'down'} a ${IVL[Math.abs(r.g)]}. `:'Kept the same key. ')+(n?`${n} note${n>1?'s are':' is'} outside the new instruments' range and shown in red. Try another key or instrument, or fix them under "Edit ABC notation".`:'Every note fits the new instruments.');
  }catch(e){msg.textContent='Could not arrange this score. Check the ABC notation and try again.';}});
 $('arrBack').addEventListener('click',()=>{arrRanges=null;setAbc(origAbc,false);$('arrBack').hidden=true;$('arrMsg').textContent='Back to the original score.';});
+
+/* ---------- fingering charts ---------- */
+/* Recorder: semitones above the lowest note. thumb + holes 1-7: x covered, o open, h half (double hole: large covered, small open), p pinched thumb.
+   Baroque: Dolmetsch text chart, checked against Musik Ebert. German changes: Woodwind Fingering Guide basic chart. */
+const REC_B=['xxxxxxxx','xxxxxxxh','xxxxxxxo','xxxxxxho','xxxxxxoo','xxxxxoxx','xxxxoxxo','xxxxoooo','xxxoxxho','xxxooooo','xxoxxooo','xxoooooo','xoxooooo',
+ 'oxxooooo','ooxooooo','ooxxxxxo','pxxxxxoo','pxxxxoxo','pxxxoxoo','pxxxoooo','pxxoxooo','pxxooooo','pxxooxxo','pxxoxxoo','pxooxxoo','pxoxxoxo','pxoxxoxo'];
+const REC_G={5:'xxxxxooo',6:'xxxxoxxx',8:'xxxoxxoo',17:'pxxxxooo',18:'pxxxoxox'};
+const REC_BELL={25:true};
+/* Saxophone, by written pitch (same on soprano, alto, tenor, baritone): Woodwind Fingering Guide basic chart. */
+const SAXL={57:'L1 L2 L3 R1 R2 R3 lC lA',58:'L1 L2 L3 lBb R1 R2 R3 lC',59:'L1 L2 L3 lB R1 R2 R3 lC',60:'L1 L2 L3 R1 R2 R3 lC',61:'L1 L2 L3 lCs R1 R2 R3 lC',62:'L1 L2 L3 R1 R2 R3',
+ 63:'L1 L2 L3 R1 R2 R3 lEb',64:'L1 L2 L3 R1 R2',65:'L1 L2 L3 R1',66:'L1 L2 L3 R2',67:'L1 L2 L3',68:'L1 L2 L3 Gs',69:'L1 L2',70:'L1 L2 sBb',71:'L1',72:'L2',73:''};
+const SAX={};for(const k in SAXL){SAX[k]=SAXL[k];if(k>=62&&k<=73)SAX[+k+12]=('oct '+SAXL[k]).trim();}
+SAX[86]='oct pD';SAX[87]='oct pD pEb';SAX[88]='oct pD pEb sE';SAX[89]='oct pD pEb pF sE';
+const FK=[['none','No fingering'],['srec','Soprano recorder'],['arec','Alto recorder'],['trec','Tenor recorder'],['brec','Bass recorder'],['sax','Saxophone']];
+const PCN=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
+const noteName=m=>PCN[((m%12)+12)%12]+(Math.floor(m/12)-1);
+let fingState={},fSet={sys:'b',under:true,live:true};
+try{Object.assign(fSet,JSON.parse(localStorage.getItem('scorePlayer.fing')||'{}'));}catch(e){}
+function saveF(){try{localStorage.setItem('scorePlayer.fing',JSON.stringify(fSet));}catch(e){}}
+function guessFing(v){const s=(v.name+' '+(v.inst||'')).toLowerCase();
+ if(/sax/.test(s))return 'sax';if(/alto rec/.test(s))return 'arec';if(/tenor rec/.test(s))return 'trec';if(/bass rec/.test(s))return 'brec';
+ if(/recorder|blockfl|descant|리코더/.test(s))return 'srec';return 'none';}
+function fingOf(v){const k=v.id+'|'+v.name;return fingState[k]??(fingState[k]=guessFing(v));}
+function lookup(v,midi){const kind=fingOf(v);if(kind==='none')return null;const w=midi-(v.trVal||0);
+ if(kind==='sax'){const s=SAX[w];return s==null?{kind,w,none:true}:{kind,w,keys:new Set(s.split(' ').filter(Boolean))};}
+ const lo={srec:60,trec:60,arec:65,brec:v.trVal===12?41:53}[kind],off=w-lo;
+ if(off<0||off>26)return {kind,w,none:true};
+ return {kind,w,s:(fSet.sys==='g'&&REC_G[off])||REC_B[off],bell:!!REC_BELL[off]};}
+const INK='#1b1c20',HOLE='#ffffff',ON='#2448d8';
+function recSVG(f){const c=(cx,cy,r,st)=>{if(st==='x')return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${INK}"/>`;
+  if(st==='p')return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${HOLE}" stroke="${INK}" stroke-width="1.3"/><path d="M${cx-r} ${cy}A${r} ${r} 0 0 0 ${cx+r} ${cy}Z" fill="${INK}"/>`;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${HOLE}" stroke="${INK}" stroke-width="1.3"/>`;};
+ const s=f.s;let o=`<rect x="8" y="1" width="12" height="104" rx="6" fill="#f4efe6" stroke="#c9bfae" stroke-width="1"/>`;
+ o+=c(4,9,3.6,s[0]);o+=`<line x1="2" y1="16" x2="7" y2="16" stroke="#9a8f80" stroke-width="1"/>`;
+ [[1,19],[2,30],[3,41],[4,56],[5,67]].forEach(([i,y])=>o+=c(14,y,4,s[i]));
+ [[6,79],[7,91]].forEach(([i,y])=>{const st=s[i];o+=c(13,y,3.3,st==='o'?'o':'x');o+=c(19.3,y,1.9,st==='x'?'x':'o');});
+ if(f.bell)o+=`<rect x="8" y="104" width="12" height="4" rx="1" fill="${ON}"/>`;
+ return `<svg viewBox="0 0 26 110" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
+function saxSVG(f){const k=f.keys,a=n=>k.has(n),ci=(n,cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${a(n)?ON:HOLE}" stroke="${INK}" stroke-width="1.2"/>`,
+ rk=(n,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.6" fill="${a(n)?ON:HOLE}" stroke="${INK}" stroke-width="1.1"/>`;
+ let o=`<path d="M22 2V110" stroke="#c9bfae" stroke-width="10" stroke-linecap="round" opacity=".35"/>`;
+ o+=rk('oct',2,3,9,5);o+=ci('pD',36,7,2.6)+ci('pEb',38,13,2.6)+ci('pF',36,19,2.6);
+ o+=ci('L1',22,19,4.6)+ci('bis',22,26,1.9)+ci('L2',22,33,4.6)+ci('L3',22,45,4.6);
+ o+=rk('Gs',30,42,8,4)+rk('lCs',30,48,8,4)+rk('lB',30,53.5,8,4)+rk('lBb',30,59,8,4);
+ o+=`<line x1="12" y1="58" x2="28" y2="58" stroke="#9a8f80" stroke-width="1"/>`;
+ o+=rk('sE',4,63,7,4)+rk('sC',4,69,7,4)+rk('sBb',4,75,7,4);
+ o+=ci('R1',22,67,4.6)+ci('R2',22,79,4.6)+ci('R3',22,91,4.6);
+ o+=rk('lEb',30,96,8,4)+rk('lC',30,102,8,4);if(a('lA'))o+=rk('lA',2,10,9,4);
+ return `<svg viewBox="0 0 46 112" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
+const fSVG=f=>f.kind==='sax'?saxSVG(f):recSVG(f);
+const anyFing=()=>voices.some(v=>enabled.has(v.id)&&fingOf(v)!=='none');
+function drawFParts(){const box=$('fparts');if(!box)return;box.textContent='';
+ voices.forEach(v=>{const row=document.createElement('label');row.className='frow';const t=document.createElement('span');t.textContent=v.name||('Part '+v.id);
+  const s=document.createElement('select');s.setAttribute('aria-label',(v.name||'Part '+v.id)+' fingering');opts(s,FK,fingOf(v));
+  s.addEventListener('change',()=>{fingState[v.id+'|'+v.name]=s.value;rerender();});row.append(t,s);box.appendChild(row);});}
+function rerender(){const was=arrRanges;render(curAbc);if(was){arrRanges=was;markRange();}}
+/* diagrams under the notes: one even row under each staff */
+function drawUnder(){if(!fSet.under||!tune)return;const svg=document.querySelector('#paper svg');if(!svg)return;
+ const tc=new ABCJS.TimingCallbacks(tune,{qpm:100}),done=new Set(),NS='http://www.w3.org/2000/svg',items=[],rowY={};
+ for(const e of tc.noteTimings||[])for(const m of e.midiPitches||[]){const v=vById[voiceAt(m.startChar??e.startChar)];if(!v||fingOf(v)==='none')continue;
+  const ix=(e.startCharArray||[]).indexOf(m.startChar),els=ix>=0?e.elements[ix]:null,el=els&&els[0];if(!el||done.has(el))continue;done.add(el);
+  const cl=el.getAttribute('class')||'',key=(cl.match(/abcjs-l(\d+)/)||[])[1]+'-'+(cl.match(/abcjs-v(\d+)/)||[])[1];
+  const st=svg.querySelector(`.abcjs-staff.abcjs-l${key.split('-')[0]}.abcjs-v${key.split('-')[1]}`),nb=el.getBBox(),sb=st?st.getBBox():nb;
+  rowY[key]=Math.max(rowY[key]||0,sb.y+sb.height+14,nb.y+nb.height+6);items.push({v,m,nb,key});}
+ const layer=document.createElementNS(NS,'g');layer.setAttribute('class','fing-layer');
+ for(const it of items){const f=lookup(it.v,it.m.pitch),y=rowY[it.key],cx=it.nb.x+it.nb.width/2,g=document.createElementNS(NS,'g');
+  if(!f||f.none)g.innerHTML=`<text x="${cx}" y="${y+14}" font-size="9" text-anchor="middle" fill="#c62828">no</text>`;
+  else{const w=f.kind==='sax'?27:16,h=f.kind==='sax'?66:68,vb=f.kind==='sax'?'0 0 46 112':'0 0 26 110',inner=fSVG(f).replace(/^<svg[^>]*>|<\/svg>$/g,'');
+   g.innerHTML=`<svg x="${cx-w/2}" y="${y}" width="${w}" height="${h}" viewBox="${vb}">${inner}</svg>`;}
+  layer.appendChild(g);}
+ svg.appendChild(layer);}
+/* live panel */
+const livePanel={};
+function showFing(v,midi){if(!fSet.live)return;const f=lookup(v,midi);if(!f)return;const p=$('fpanel');p.hidden=false;
+ let card=livePanel[v.id];if(!card||!card.isConnected){card=document.createElement('div');card.className='fcard';livePanel[v.id]=card;$('fcards').appendChild(card);}
+ const nm=document.createElement('b');nm.textContent=v.name||('Part '+v.id);const nt=document.createElement('span');nt.textContent=noteName(f.w)+(f.kind==='sax'?'':'')+(f.bell?' · close the end':'');
+ const pic=document.createElement('div');pic.className='fpic '+f.kind;if(f.none)pic.textContent='Not on this instrument';else pic.innerHTML=fSVG(f);
+ card.replaceChildren(nm,nt,pic);}
+function clearPanel(){$('fcards').textContent='';for(const k in livePanel)delete livePanel[k];$('fpanel').hidden=true;}
+$('fclose').addEventListener('click',()=>{$('fpanel').hidden=true;});
+$('fSys').value=fSet.sys;$('fUnder').checked=fSet.under;$('fLive').checked=fSet.live;
+$('fSys').addEventListener('change',()=>{fSet.sys=$('fSys').value;saveF();rerender();});
+$('fUnder').addEventListener('change',()=>{fSet.under=$('fUnder').checked;saveF();rerender();});
+$('fLive').addEventListener('change',()=>{fSet.live=$('fLive').checked;saveF();if(!fSet.live)clearPanel();});
+function noteClick(abcelem){if(!abcelem||!abcelem.midiPitches)return;const v=vById[voiceAt(abcelem.startChar)];if(!v||fingOf(v)==='none')return;
+ clearPanel();const was=fSet.live;fSet.live=true;showFing(v,abcelem.midiPitches[0].pitch);fSet.live=was;}
 
 /* ---------- ABC editor ---------- */
 function setAbc(abc,isSample){$('abc').value=abc;$('sampleTag').hidden=!isSample;arrRanges=null;const ok=render(abc);
