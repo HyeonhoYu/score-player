@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Score Player</title>
-<meta name="claude:search" content="A web tool that reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. The page is illustrated throughout with a friendly 3D music teacher character who dresses in bright outfits and waves, conducts, plays the tambourine, claps and bows. It can also show recorder (Baroque or German) and saxophone fingering diagrams under the notes and live while the music plays. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
+<meta name="claude:search" content="A web tool that reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. The page is illustrated throughout with a friendly 3D music teacher character who dresses in bright outfits and waves, conducts, plays the tambourine, claps and bows. It can also show fingering diagrams for recorders (Baroque or German), saxophone, flute, clarinet, brass valves and trombone slide positions, strings, guitar, ukulele, Boomwhacker colors, Orff bars, handbells and piano keys, under the notes and live while the music plays. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
 <link rel="icon" type="image/png" href="chars/icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@ button:disabled{opacity:.45;cursor:default}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}.chk input{width:18px;height:18px;accent-color:var(--acc)}
 .fpanel{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;background:#fff;color:#16171a;border:1px solid #d8d9de;border-radius:14px;box-shadow:0 14px 40px -12px rgba(0,0,0,.4);padding:10px 12px 6px;max-width:calc(100vw - 24px)}
 .fcards{display:flex;gap:16px;overflow-x:auto}.fcard{display:grid;justify-items:center;gap:2px;min-width:74px;font-size:13px;text-align:center}.fcard b{font-size:12px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fpic svg{display:block;height:132px;width:auto}.fpic{min-height:132px;display:flex;align-items:center;color:#c62828;font-size:12px;max-width:100px}
+.fpic svg{display:block;height:132px;width:auto}.fpic.piano svg{height:48px}.fpic.orff svg{height:74px}.fpic.bell svg{height:80px}.fcard small{font-size:11px;color:#5d6068;max-width:120px}.fpic{min-height:132px;display:flex;align-items:center;color:#c62828;font-size:12px;max-width:100px}
 .fleg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:11px;color:#5d6068;margin-top:4px}.fleg span{display:inline-flex;align-items:center;gap:3px}.fleg button{margin-left:auto;min-height:28px;padding:0 10px;background:#f1f2f4;color:#16171a;border-color:#d8d9de}
 @media(max-width:600px){.fpanel{bottom:calc(112px + env(safe-area-inset-bottom));right:8px}.fpic svg{height:104px}.fpic{min-height:104px}}
 .bowimg{display:block;height:120px;width:auto;margin:0 auto 6px}
@@ -150,7 +150,7 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
       <div class="parts" id="parts"></div>
       <div class="fbox">
         <b>Fingering charts</b>
-        <p class="note" style="margin:4px 0 8px">Show recorder or saxophone fingerings for a part, under the notes and live while it plays. Tap any note in the score to see its fingering.</p>
+        <p class="note" style="margin:4px 0 8px">Show fingerings for recorders, saxophone, flute, clarinet, brass, strings, guitar, ukulele, Boomwhackers, Orff bars, handbells or piano keys for any part, under the notes and live while it plays. Tap any note in the score to see its fingering.</p>
         <div id="fparts"></div>
         <label class="fld">Recorder fingering<select id="fSys"><option value="b">Baroque (English): most school recorders</option><option value="g">German</option></select></label>
         <p class="note" style="margin:-4px 0 6px">Not sure? Look under the thumb hole on the back: B means Baroque, G means German.</p>
@@ -202,7 +202,7 @@ footer a{color:var(--acc)}
 </style>
 <div class="fpanel" id="fpanel" hidden role="region" aria-label="Fingering">
   <div id="fcards" class="fcards"></div>
-  <div class="fleg"><span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#1b1c20"/></svg> covered</span><span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#fff" stroke="#1b1c20"/></svg> open</span><span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#fff" stroke="#1b1c20"/><path d="M1 5A4 4 0 0 0 9 5Z" fill="#1b1c20"/></svg> pinched thumb</span><span><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1.5" fill="#2448d8"/></svg> sax key</span><button id="fclose" aria-label="Close fingering panel">×</button></div>
+  <div class="fleg"><span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#1b1c20"/></svg> covered</span><span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#fff" stroke="#1b1c20"/></svg> open</span><span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#fff" stroke="#1b1c20"/><path d="M1 5A4 4 0 0 0 9 5Z" fill="#1b1c20"/></svg> pinched thumb</span><span><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1.5" fill="#2448d8"/></svg> pressed key</span><button id="fclose" aria-label="Close fingering panel">×</button></div>
 </div>
 <div class="player">
   <div class="row">
@@ -391,7 +391,7 @@ function onEvent(ev){
  for(const grp of ev.elements||[])for(const el of grp){el.classList.add('abcjs-cur');curEls.push(el);}
  const c=audio();
  for(const m of ev.midiPitches||[]){const v=vById[voiceAt(m.startChar??ev.startChar)];if(!v||!enabled.has(v.id))continue;
-  const ms=noteMs(m),p=m.pitch+12*v.oct;voiceNote(c,master,c.currentTime+.01,p,ms/1000,(m.volume||90)/127,v.inst);lightKey(p,ms);if(fingOf(v)!=='none')showFing(v,m.pitch);}}
+  const ms=noteMs(m),p=m.pitch+12*v.oct;voiceNote(c,master,c.currentTime+.01,p,ms/1000,(m.volume||90)/127,v.inst);lightKey(p,ms);if(fingOf(v)!=='none')showFing(v,m.pitch,(ev.midiPitches||[]).filter(q=>q.startChar===m.startChar).map(q=>q.pitch));}}
 function loadStatus(n,total){const b=$('play');if(n<total){b.textContent=`Loading sounds ${Math.round(n/total*100)}%`;}else syncBtn();}
 async function ensureSounds(){if(usedInsts().every(k=>ready[k]))return;
  const b=$('play');b.disabled=true;try{await loadUsed(loadStatus);}finally{b.disabled=false;syncBtn();}
@@ -549,54 +549,136 @@ $('arrGo').addEventListener('click',()=>{const msg=$('arrMsg');
 $('arrBack').addEventListener('click',()=>{arrRanges=null;setAbc(origAbc,false);$('arrBack').hidden=true;$('arrMsg').textContent='Back to the original score.';});
 
 /* ---------- fingering charts ---------- */
-/* Recorder: semitones above the lowest note. thumb + holes 1-7: x covered, o open, h half (double hole: large covered, small open), p pinched thumb.
-   Baroque: Dolmetsch text chart, checked against Musik Ebert. German changes: Woodwind Fingering Guide basic chart. */
+/* Sources. Recorder Baroque: Dolmetsch text chart, checked against Musik Ebert; German changes: Woodwind Fingering Guide (WFG).
+   Saxophone, flute, clarinet: WFG basic charts (written pitch). Trumpet, baritone, euphonium: one 3-valve pattern, checked against
+   several euphonium charts (Ole Miss/Everett based). Tuba: same pattern an octave lower (BBb, 3 valves). Horn: single F horn.
+   Trombone: Standard of Excellence positions. Strings: first position. Boomwhackers: manufacturer colors. */
 const REC_B=['xxxxxxxx','xxxxxxxh','xxxxxxxo','xxxxxxho','xxxxxxoo','xxxxxoxx','xxxxoxxo','xxxxoooo','xxxoxxho','xxxooooo','xxoxxooo','xxoooooo','xoxooooo',
  'oxxooooo','ooxooooo','ooxxxxxo','pxxxxxoo','pxxxxoxo','pxxxoxoo','pxxxoooo','pxxoxooo','pxxooooo','pxxooxxo','pxxoxxoo','pxooxxoo','pxoxxoxo','pxoxxoxo'];
-const REC_G={5:'xxxxxooo',6:'xxxxoxxx',8:'xxxoxxoo',17:'pxxxxooo',18:'pxxxoxox'};
-const REC_BELL={25:true};
-/* Saxophone, by written pitch (same on soprano, alto, tenor, baritone): Woodwind Fingering Guide basic chart. */
-const SAXL={57:'L1 L2 L3 R1 R2 R3 lC lA',58:'L1 L2 L3 lBb R1 R2 R3 lC',59:'L1 L2 L3 lB R1 R2 R3 lC',60:'L1 L2 L3 R1 R2 R3 lC',61:'L1 L2 L3 lCs R1 R2 R3 lC',62:'L1 L2 L3 R1 R2 R3',
- 63:'L1 L2 L3 R1 R2 R3 lEb',64:'L1 L2 L3 R1 R2',65:'L1 L2 L3 R1',66:'L1 L2 L3 R2',67:'L1 L2 L3',68:'L1 L2 L3 Gs',69:'L1 L2',70:'L1 L2 sBb',71:'L1',72:'L2',73:''};
-const SAX={};for(const k in SAXL){SAX[k]=SAXL[k];if(k>=62&&k<=73)SAX[+k+12]=('oct '+SAXL[k]).trim();}
-SAX[86]='oct pD';SAX[87]='oct pD pEb';SAX[88]='oct pD pEb sE';SAX[89]='oct pD pEb pF sE';
-const FK=[['none','No fingering'],['srec','Soprano recorder'],['arec','Alto recorder'],['trec','Tenor recorder'],['brec','Bass recorder'],['sax','Saxophone']];
+const REC_G={5:'xxxxxooo',6:'xxxxoxxx',8:'xxxoxxoo',17:'pxxxxooo',18:'pxxxoxox'},REC_BELL={25:true};
+const keyset=(o,ext)=>{const r={};for(const k in o)r[k]=o[k];if(ext)ext(r);return r;};
+const SAX=keyset({57:'L1 L2 L3 R1 R2 R3 lC lA',58:'L1 L2 L3 lBb R1 R2 R3 lC',59:'L1 L2 L3 lB R1 R2 R3 lC',60:'L1 L2 L3 R1 R2 R3 lC',61:'L1 L2 L3 lCs R1 R2 R3 lC',62:'L1 L2 L3 R1 R2 R3',
+ 63:'L1 L2 L3 R1 R2 R3 lEb',64:'L1 L2 L3 R1 R2',65:'L1 L2 L3 R1',66:'L1 L2 L3 R2',67:'L1 L2 L3',68:'L1 L2 L3 Gs',69:'L1 L2',70:'L1 L2 sBb',71:'L1',72:'L2',73:''},
+ r=>{for(let k=62;k<=73;k++)r[k+12]=('oct '+r[k]).trim();r[86]='oct pD';r[87]='oct pD pEb';r[88]='oct pD pEb sE';r[89]='oct pD pEb pF sE';});
+const FLU=keyset({59:'th L1 L2 L3 R1 R2 R3 fB',60:'th L1 L2 L3 R1 R2 R3 fC',61:'th L1 L2 L3 R1 R2 R3 fCs',62:'th L1 L2 L3 R1 R2 R3',63:'th L1 L2 L3 R1 R2 R3 Eb',
+ 64:'th L1 L2 L3 R1 R2 Eb',65:'th L1 L2 L3 R1 Eb',66:'th L1 L2 L3 R3 Eb',67:'th L1 L2 L3 Eb',68:'th L1 L2 L3 Gs Eb',69:'th L1 L2 Eb',70:'th L1 R1 Eb',71:'th L1 Eb',72:'L1 Eb',73:'Eb'},
+ r=>{for(let k=64;k<=73;k++)r[k+12]=r[k];r[74]='th L2 L3 R1 R2 R3';r[75]='th L2 L3 R1 R2 R3 Eb';r[86]='th L2 L3 Eb';r[87]='th L1 L2 L3 Gs R1 R2 R3 Eb';r[88]='th L1 L2 R1 R2 Eb';
+  r[89]='th L1 L3 R1 Eb';r[90]='th L1 L3 R3 Eb';r[91]='L1 L2 L3 Eb';r[92]='L2 L3 Gs Eb';r[93]='th L2 R1 Eb';r[94]='th R1 tD';});
+const CLA={52:'T L1 L2 L3 lE R1 R2 R3',53:'T L1 L2 L3 R1 R2 R3 rF',54:'T L1 L2 L3 lFs R1 R2 R3',55:'T L1 L2 L3 R1 R2 R3',56:'T L1 L2 L3 R1 R2 R3 rGs',57:'T L1 L2 L3 R1 R2',
+ 58:'T L1 L2 L3 R1',59:'T L1 L2 L3 R2',60:'T L1 L2 L3',61:'T L1 L2 L3 lCs',62:'T L1 L2',63:'T L1 L2 s4',64:'T L1',65:'T',66:'L1',67:'',68:'Gs',69:'A',70:'R A',
+ 71:'R T L1 L2 L3 lE R1 R2 R3',72:'R T L1 L2 L3 R1 R2 R3 rF',73:'R T L1 L2 L3 lFs R1 R2 R3',74:'R T L1 L2 L3 R1 R2 R3',75:'R T L1 L2 L3 R1 R2 R3 rGs',76:'R T L1 L2 L3 R1 R2',
+ 77:'R T L1 L2 L3 R1',78:'R T L1 L2 L3 R2',79:'R T L1 L2 L3',80:'R T L1 L2 L3 lCs',81:'R T L1 L2',82:'R T L1 L2 s4',83:'R T L1',84:'R T',85:'R T L2 L3 R1 R2',
+ 86:'R T L2 L3 R1 rGs',87:'R T L2 L3 R1 sl rGs',88:'R T L2 L3 rGs',89:'R T L2 L3 lCs rGs',90:'R T L2 rGs',91:'R T L2 R1 R2 rGs'};
+/* 3-valve pattern indexed by B-flat trumpet written pitch */
+const BRV={54:'123',55:'13',56:'23',57:'12',58:'1',59:'2',60:'0',61:'123',62:'13',63:'23',64:'12',65:'1',66:'2',67:'0',68:'23',69:'12',70:'1',71:'2',72:'0',73:'12',74:'1',75:'2',76:'0',77:'1',78:'2',79:'0',80:'23',81:'12',82:'1',83:'2',84:'0'};
+const HORN={48:'0',49:'123',50:'13',51:'23',52:'12',53:'1',54:'2',55:'0',56:'23',57:'12',58:'1',59:'2',60:'0',61:'12',62:'1',63:'2',64:'0',65:'1',66:'2',67:'0',68:'23',69:'12',70:'1',71:'2',72:'0',
+ 73:'12',74:'0',75:'2',76:'0',77:'1',78:'2',79:'0',80:'23',81:'12',82:'1',83:'2',84:'0'};
+const TBN={40:7,41:6,42:5,43:4,44:3,45:2,46:1,47:7,48:6,49:5,50:4,51:3,52:2,53:1,54:5,55:4,56:3,57:2,58:1,59:4,60:3,61:2,62:1,63:3,64:2,65:1,66:5,67:4,68:3,69:2,70:1};
+const VLN_L=['open','low 1','1','low 2','high 2','3','high 3','4'];
+const STR={vln:{o:[55,62,69,76],n:'GDAE',lim:[6,6,6,7],L:VLN_L},vla:{o:[48,55,62,69],n:'CGDA',lim:[6,6,6,7],L:VLN_L},
+ vc:{o:[36,43,50,57],n:'CGDA',lim:[6,6,6,6],L:['open','1 (back ext.)','1','2','3','4','4 (fwd ext.)']},cb:{o:[40,45,50,55],n:'EADG',lim:[4,4,4,4],L:['open','1 (half pos.)','1','2','4']}};
+const FRET={gtr:{o:[52,57,62,67,71,76],n:['E','A','D','G','B','E'],hi:true},uke:{o:[67,60,64,69],n:['G','C','E','A'],hi:false}};
+const BOOM=[['#e31b23','red'],['#f05a28','red-orange'],['#f7941d','orange'],['#fbb040','yellow-orange'],['#fff200','yellow'],['#8dc63f','light green'],['#00a651','dark green'],['#00a99d','teal'],['#0072bc','blue'],['#2e3192','indigo'],['#662d91','purple'],['#c2185b','pink']];
+const FK=[['none','No fingering'],['srec','Soprano recorder'],['arec','Alto recorder'],['trec','Tenor recorder'],['brec','Bass recorder'],['sax','Saxophone'],['flute','Flute'],['clar','Clarinet (B♭)'],
+ ['tpt','Trumpet or cornet (B♭)'],['bart','Baritone, treble clef (B♭)'],['euph','Euphonium or baritone, bass clef'],['tuba','Tuba (BB♭, 3 valves)'],['horn','Horn in F'],['tbn','Trombone'],
+ ['vln','Violin'],['vla','Viola'],['vc','Cello'],['cb','Double bass'],['gtr','Guitar'],['uke','Ukulele'],['boom','Boomwhackers'],['orff','Orff xylophone or glockenspiel'],['bell','Handbells or deskbells'],['piano','Piano keys']];
 const PCN=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
 const noteName=m=>PCN[((m%12)+12)%12]+(Math.floor(m/12)-1);
 let fingState={},fSet={sys:'b',under:true,live:true};
 try{Object.assign(fSet,JSON.parse(localStorage.getItem('scorePlayer.fing')||'{}'));}catch(e){}
 function saveF(){try{localStorage.setItem('scorePlayer.fing',JSON.stringify(fSet));}catch(e){}}
-function guessFing(v){const s=(v.name+' '+(v.inst||'')).toLowerCase();
- if(/sax/.test(s))return 'sax';if(/alto rec/.test(s))return 'arec';if(/tenor rec/.test(s))return 'trec';if(/bass rec/.test(s))return 'brec';
- if(/recorder|blockfl|descant|리코더/.test(s))return 'srec';return 'none';}
+function guessFing(v){const s=(v.name+' ').toLowerCase();
+ const m=[[/sax/,'sax'],[/alto rec/,'arec'],[/tenor rec/,'trec'],[/bass rec/,'brec'],[/recorder|blockfl|descant|리코더/,'srec'],[/flute|플루트/,'flute'],[/clar|클라리넷/,'clar'],
+  [/trumpet|tpt|cornet|트럼펫/,'tpt'],[/euph|baritone(?!.*sax)|바리톤/,'euph'],[/tuba|sousa|튜바/,'tuba'],[/horn|호른/,'horn'],[/trombone|tbn|트롬본/,'tbn'],[/viola|비올라/,'vla'],[/violin|vln|바이올린/,'vln'],
+  [/cello|vc\b|첼로/,'vc'],[/double bass|contrabass|string bass|콘트라베이스/,'cb'],[/guitar|기타/,'gtr'],[/ukulele|uke|우쿨렐레/,'uke'],[/boomwhack|붐웨커/,'boom'],[/xylo|glock|metallo|orff|실로폰|글로켄/,'orff'],[/bell|핸드벨|벨/,'bell']];
+ for(const [re,k] of m)if(re.test(s))return k;return 'none';}
 function fingOf(v){const k=v.id+'|'+v.name;return fingState[k]??(fingState[k]=guessFing(v));}
-function lookup(v,midi){const kind=fingOf(v);if(kind==='none')return null;const w=midi-(v.trVal||0);
- if(kind==='sax'){const s=SAX[w];return s==null?{kind,w,none:true}:{kind,w,keys:new Set(s.split(' ').filter(Boolean))};}
- const lo={srec:60,trec:60,arec:65,brec:v.trVal===12?41:53}[kind],off=w-lo;
- if(off<0||off>26)return {kind,w,none:true};
- return {kind,w,s:(fSet.sys==='g'&&REC_G[off])||REC_B[off],bell:!!REC_BELL[off]};}
+const ks=s=>new Set((s||'').split(' ').filter(Boolean));
+function lookup(v,midi,chord){const kind=fingOf(v);if(kind==='none')return null;const w=midi-(v.trVal||0),N={kind,w,none:true};
+ if(kind==='sax')return SAX[w]==null?N:{kind,w,d:'sax',keys:ks(SAX[w])};
+ if(kind==='flute')return FLU[w]==null?N:{kind,w,d:'flute',keys:ks(FLU[w])};
+ if(kind==='clar')return CLA[w]==null?N:{kind,w,d:'clar',keys:ks(CLA[w])};
+ if(/^(srec|arec|trec|brec)$/.test(kind)){const lo={srec:60,trec:60,arec:65,brec:v.trVal===12?41:53}[kind],off=w-lo;if(off<0||off>26)return N;
+  return {kind,w,d:'rec',s:(fSet.sys==='g'&&REC_G[off])||REC_B[off],bell:!!REC_BELL[off],label:REC_BELL[off]?'close the end':''};}
+ if(/^(tpt|bart|euph|tuba|horn)$/.test(kind)){const val=kind==='horn'?HORN[w]:BRV[w+({tpt:0,bart:0,euph:14,tuba:26}[kind])];
+  return val==null?N:{kind,w,d:'valve',val,label:val==='0'?'Open (no valves)':'Valves '+val.split('').join('-')};}
+ if(kind==='tbn'){const p=TBN[w];return p==null?N:{kind,w,d:'slide',pos:p,label:'Position '+p};}
+ if(STR[kind]){const S=STR[kind];for(let i=S.o.length-1;i>=0;i--){const off=w-S.o[i];if(off>=0&&off<=S.lim[i])return {kind,w,d:'str',S,si:i,off,label:S.n[i]+' string, '+(off?'finger '+S.L[off]:'open')};}
+  return {...N,label:'higher position'};}
+ if(FRET[kind]){const F=FRET[kind];let best=null;
+  F.o.forEach((o,i)=>{const f=w-o;if(f<0||f>15)return;const sc=F.hi?(f<=4?-i*10+f:100+f):f*10-i;if(!best||sc<best.sc)best={i,f,sc};});
+  return best?{kind,w,d:'fret',F,si:best.i,fr:best.f,label:F.n[best.i]+' string, '+(best.f?'fret '+best.f:'open')}:N;}
+ if(kind==='boom'){const c=BOOM[((w%12)+12)%12];return {kind,w,d:'boom',c:c[0],label:c[1]+' tube'};}
+ if(kind==='bell')return {kind,w,d:'bell',label:'bell '+noteName(w)};
+ if(kind==='orff'){const pc=((w%12)+12)%12,nat=[0,2,4,5,7,9,11].indexOf(pc);
+  if(nat<0&&pc!==6&&pc!==10)return {...N,label:'no bar for '+PCN[pc]};return {kind,w,d:'orff',pc,label:pc===6?'F♯ bar (swap for F)':pc===10?'B♭ bar (swap for B)':PCN[pc]+' bar'};}
+ if(kind==='piano')return {kind,w,d:'piano',keys:chord&&chord.length?chord.map(p=>p-(v.trVal||0)):[w]};
+ return N;}
 const INK='#1b1c20',HOLE='#ffffff',ON='#2448d8';
+const cir=(on,cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${on?ON:HOLE}" stroke="${INK}" stroke-width="1.2"/>`,rct=(on,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.6" fill="${on?ON:HOLE}" stroke="${INK}" stroke-width="1.1"/>`;
 function recSVG(f){const c=(cx,cy,r,st)=>{if(st==='x')return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${INK}"/>`;
   if(st==='p')return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${HOLE}" stroke="${INK}" stroke-width="1.3"/><path d="M${cx-r} ${cy}A${r} ${r} 0 0 0 ${cx+r} ${cy}Z" fill="${INK}"/>`;
   return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${HOLE}" stroke="${INK}" stroke-width="1.3"/>`;};
  const s=f.s;let o=`<rect x="8" y="1" width="12" height="104" rx="6" fill="#f4efe6" stroke="#c9bfae" stroke-width="1"/>`;
- o+=c(4,9,3.6,s[0]);o+=`<line x1="2" y1="16" x2="7" y2="16" stroke="#9a8f80" stroke-width="1"/>`;
+ o+=c(4,9,3.6,s[0])+`<line x1="2" y1="16" x2="7" y2="16" stroke="#9a8f80" stroke-width="1"/>`;
  [[1,19],[2,30],[3,41],[4,56],[5,67]].forEach(([i,y])=>o+=c(14,y,4,s[i]));
  [[6,79],[7,91]].forEach(([i,y])=>{const st=s[i];o+=c(13,y,3.3,st==='o'?'o':'x');o+=c(19.3,y,1.9,st==='x'?'x':'o');});
  if(f.bell)o+=`<rect x="8" y="104" width="12" height="4" rx="1" fill="${ON}"/>`;
  return `<svg viewBox="0 0 26 110" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
-function saxSVG(f){const k=f.keys,a=n=>k.has(n),ci=(n,cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${a(n)?ON:HOLE}" stroke="${INK}" stroke-width="1.2"/>`,
- rk=(n,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.6" fill="${a(n)?ON:HOLE}" stroke="${INK}" stroke-width="1.1"/>`;
- let o=`<path d="M22 2V110" stroke="#c9bfae" stroke-width="10" stroke-linecap="round" opacity=".35"/>`;
- o+=rk('oct',2,3,9,5);o+=ci('pD',36,7,2.6)+ci('pEb',38,13,2.6)+ci('pF',36,19,2.6);
- o+=ci('L1',22,19,4.6)+ci('bis',22,26,1.9)+ci('L2',22,33,4.6)+ci('L3',22,45,4.6);
- o+=rk('Gs',30,42,8,4)+rk('lCs',30,48,8,4)+rk('lB',30,53.5,8,4)+rk('lBb',30,59,8,4);
- o+=`<line x1="12" y1="58" x2="28" y2="58" stroke="#9a8f80" stroke-width="1"/>`;
- o+=rk('sE',4,63,7,4)+rk('sC',4,69,7,4)+rk('sBb',4,75,7,4);
- o+=ci('R1',22,67,4.6)+ci('R2',22,79,4.6)+ci('R3',22,91,4.6);
- o+=rk('lEb',30,96,8,4)+rk('lC',30,102,8,4);if(a('lA'))o+=rk('lA',2,10,9,4);
+function saxSVG(f){const a=n=>f.keys.has(n);
+ let o=`<path d="M22 2V110" stroke="#c9bfae" stroke-width="10" stroke-linecap="round" opacity=".35"/>`+rct(a('oct'),2,3,9,5)+cir(a('pD'),36,7,2.6)+cir(a('pEb'),38,13,2.6)+cir(a('pF'),36,19,2.6);
+ o+=cir(a('L1'),22,19,4.6)+cir(a('bis'),22,26,1.9)+cir(a('L2'),22,33,4.6)+cir(a('L3'),22,45,4.6)+rct(a('Gs'),30,42,8,4)+rct(a('lCs'),30,48,8,4)+rct(a('lB'),30,53.5,8,4)+rct(a('lBb'),30,59,8,4);
+ o+=`<line x1="12" y1="58" x2="28" y2="58" stroke="#9a8f80" stroke-width="1"/>`+rct(a('sE'),4,63,7,4)+rct(a('sC'),4,69,7,4)+rct(a('sBb'),4,75,7,4);
+ o+=cir(a('R1'),22,67,4.6)+cir(a('R2'),22,79,4.6)+cir(a('R3'),22,91,4.6)+rct(a('lEb'),30,96,8,4)+rct(a('lC'),30,102,8,4);if(a('lA'))o+=rct(true,2,10,9,4);
  return `<svg viewBox="0 0 46 112" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
-const fSVG=f=>f.kind==='sax'?saxSVG(f):recSVG(f);
+function fluteSVG(f){const a=n=>f.keys.has(n);
+ let o=`<rect x="18" y="2" width="10" height="108" rx="5" fill="#e7e9ee" stroke="#b9bdc6"/>`+rct(a('th'),3,14,9,6);
+ o+=cir(a('L1'),23,16,4.4)+cir(a('L2'),23,28,4.4)+cir(a('L3'),23,40,4.4)+rct(a('Gs'),31,40,8,4);
+ o+=`<line x1="12" y1="50" x2="34" y2="50" stroke="#9a8f80"/>`+cir(a('R1'),23,60,4.4)+cir(a('tD'),33,66,1.9)+cir(a('R2'),23,72,4.4)+cir(a('tDs'),33,78,1.9)+cir(a('R3'),23,84,4.4)+rct(a('Eb'),31,88,8,4);
+ o+=rct(a('fCs'),8,96,8,4)+rct(a('fC'),8,102,8,4)+rct(a('fB'),30,100,8,4);
+ return `<svg viewBox="0 0 46 112" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
+function clarSVG(f){const a=n=>f.keys.has(n),hole=(on,cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="4.4" fill="${on?INK:HOLE}" stroke="${INK}" stroke-width="1.3"/>`;
+ let o=`<rect x="17" y="2" width="12" height="108" rx="4" fill="#3a3330" opacity=".18"/>`+rct(a('R'),2,4,8,5)+hole(a('T'),6,16)+rct(a('A'),27,4,9,4)+rct(a('Gs'),34,10,8,4);
+ o+=hole(a('L1'),23,18)+hole(a('L2'),23,30)+hole(a('L3'),23,42)+rct(a('lE'),3,46,8,4)+rct(a('lFs'),3,51.5,8,4)+rct(a('lCs'),3,57,8,4);
+ o+=`<line x1="14" y1="54" x2="32" y2="54" stroke="#9a8f80"/>`+rct(a('s4'),34,60,8,4)+hole(a('R1'),23,64)+hole(a('R2'),23,76)+cir(a('sl'),31,82,1.9)+hole(a('R3'),23,88);
+ o+=rct(a('rE'),33,95,8,4)+rct(a('rF'),33,100.5,8,4)+rct(a('rGs'),33,106,8,4);
+ return `<svg viewBox="0 0 46 112" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
+function valveSVG(f){const on=n=>f.val.includes(String(n));let o='';
+ [1,2,3].forEach((n,i)=>{const x=9+i*14,d=on(n)?10:0;o+=`<rect x="${x-2.5}" y="${30+d}" width="5" height="34" fill="#c9a227" opacity=".55"/><circle cx="${x}" cy="${26+d}" r="6" fill="${on(n)?ON:HOLE}" stroke="${INK}" stroke-width="1.3"/><text x="${x}" y="${29.5+d}" font-size="8" text-anchor="middle" fill="${on(n)?'#fff':INK}" font-family="sans-serif">${n}</text>`;});
+ o+=`<rect x="2" y="64" width="42" height="10" rx="3" fill="#c9a227" opacity=".35"/><text x="23" y="96" font-size="15" font-weight="700" text-anchor="middle" fill="${INK}" font-family="sans-serif">${f.val==='0'?'0':f.val.split('').join('-')}</text>`;
+ return `<svg viewBox="0 0 46 104" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
+function slideSVG(f){let o=`<line x1="17" y1="8" x2="17" y2="98" stroke="#c9a227" stroke-width="3"/><line x1="33" y1="8" x2="33" y2="98" stroke="#c9a227" stroke-width="3"/>`;
+ for(let p=1;p<=7;p++){const y=8+(p-1)*15;o+=`<text x="6" y="${y+3}" font-size="7" text-anchor="middle" fill="#6b6f78" font-family="sans-serif">${p}</text><line x1="13" y1="${y}" x2="37" y2="${y}" stroke="#d6d8dc" stroke-width="1"/>`;}
+ const y=8+(f.pos-1)*15;o+=`<rect x="12" y="${y-3}" width="26" height="6" rx="3" fill="${ON}"/><text x="41" y="${y+3}" font-size="9" font-weight="700" fill="${INK}" font-family="sans-serif">${f.pos}</text>`;
+ return `<svg viewBox="0 0 46 104" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
+function strSVG(f){const n=f.S.o.length,x=i=>8+i*(30/(n-1));let o=`<rect x="4" y="12" width="38" height="92" rx="3" fill="#5b3a29" opacity=".14"/><rect x="4" y="11" width="38" height="3" fill="${INK}"/>`;
+ for(let i=0;i<n;i++)o+=`<line x1="${x(i)}" y1="12" x2="${x(i)}" y2="104" stroke="#8a8d94" stroke-width="${1.6-i*.2}"/><text x="${x(i)}" y="8" font-size="7" text-anchor="middle" fill="#6b6f78" font-family="sans-serif">${f.S.n[i]}</text>`;
+ const cx=x(f.si);if(!f.off)o+=`<circle cx="${cx}" cy="20" r="4.6" fill="${HOLE}" stroke="${ON}" stroke-width="2"/>`;
+ else{const cy=14+f.off*11;o+=`<circle cx="${cx}" cy="${cy}" r="5.4" fill="${ON}"/><text x="${cx}" y="${cy+3}" font-size="7.5" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">${f.S.L[f.off].replace(/[^0-9]/g,'')}</text>`;}
+ return `<svg viewBox="0 0 46 108" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
+function fretSVG(f){const n=f.F.o.length,x=i=>7+i*(32/(n-1)),base=f.fr>5?f.fr-3:0;let o='';
+ o+=`<rect x="5" y="16" width="36" height="${base?2:4}" fill="${INK}"/>`;for(let k=1;k<=5;k++)o+=`<line x1="5" y1="${16+k*17}" x2="41" y2="${16+k*17}" stroke="#9a9da4"/>`;
+ for(let i=0;i<n;i++)o+=`<line x1="${x(i)}" y1="16" x2="${x(i)}" y2="101" stroke="#6b6f78" stroke-width="1"/><text x="${x(i)}" y="10" font-size="6.5" text-anchor="middle" fill="#6b6f78" font-family="sans-serif">${f.F.n[i]}</text>`;
+ if(base)o+=`<text x="44" y="${16+17*1-4}" font-size="6.5" text-anchor="end" fill="#6b6f78" font-family="sans-serif">${base+1}fr</text>`;
+ const cx=x(f.si);if(!f.fr)o+=`<circle cx="${cx}" cy="12" r="3.6" fill="${HOLE}" stroke="${ON}" stroke-width="1.8"/>`;else{const cy=16+(f.fr-base-.5)*17;o+=`<circle cx="${cx}" cy="${cy}" r="5" fill="${ON}"/><text x="${cx}" y="${cy+2.6}" font-size="7" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">${f.fr}</text>`;}
+ return `<svg viewBox="0 0 46 106" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
+function boomSVG(f){const L=PCN[((f.w%12)+12)%12],dark=/fff200|fbb040|8dc63f/.test(f.c);
+ return `<svg viewBox="0 0 24 104" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="16" height="96" rx="7" fill="${f.c}" stroke="${INK}" stroke-width="1"/><text x="12" y="58" font-size="10" font-weight="700" text-anchor="middle" fill="${dark?INK:'#fff'}" font-family="sans-serif">${L}</text></svg>`;}
+function bellSVG(f){return `<svg viewBox="0 0 46 60" xmlns="http://www.w3.org/2000/svg"><rect x="21" y="2" width="4" height="12" rx="2" fill="#7a5a2b"/><path d="M10 46C12 30 13 14 23 14S34 30 36 46Z" fill="#d8b04a" stroke="${INK}" stroke-width="1.1"/><rect x="6" y="45" width="34" height="5" rx="2.5" fill="#c49a32" stroke="${INK}" stroke-width="1"/><text x="23" y="38" font-size="10" font-weight="700" text-anchor="middle" fill="${INK}" font-family="sans-serif">${PCN[((f.w%12)+12)%12]}</text><text x="23" y="59" font-size="7" text-anchor="middle" fill="#6b6f78" font-family="sans-serif">${Math.floor(f.w/12)-1}</text></svg>`;}
+function orffSVG(f){const names=['C','D','E','F','G','A','B'],ix=[0,2,4,5,7,9,11],sel=f.pc===6?3:f.pc===10?6:ix.indexOf(f.pc);let o='';
+ names.forEach((nm,i)=>{const h=46-i*3.6,x=2+i*9.4,on=i===sel,lab=on&&f.pc===6?'F♯':on&&f.pc===10?'B♭':nm;
+  o+=`<rect x="${x}" y="${(50-h)/2+2}" width="8" height="${h}" rx="2" fill="${on?ON:'#d9b27c'}" stroke="${INK}" stroke-width=".8"/><text x="${x+4}" y="${(50-h)/2+h-1}" font-size="5.6" text-anchor="middle" fill="${on?'#fff':INK}" font-family="sans-serif">${lab}</text>`;});
+ return `<svg viewBox="0 0 70 54" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
+function pianoSVG(f,mini){const lo=Math.floor(Math.min(...f.keys)/12)*12,on=new Set(mini?f.keys.map(p=>lo+((p%12)+12)%12):f.keys),wk=[0,2,4,5,7,9,11],bk=[[1,0],[3,1],[6,3],[8,4],[10,5]],NO=mini?1:2;let o='';
+ for(let oc=0;oc<NO;oc++){wk.forEach((pc,i)=>{const p=lo+oc*12+pc;o+=`<rect x="${(oc*7+i)*10}" y="0" width="10" height="40" fill="${on.has(p)?ON:'#fff'}" stroke="${INK}" stroke-width=".8"/>`;});}
+ for(let oc=0;oc<NO;oc++){bk.forEach(([pc,i])=>{const p=lo+oc*12+pc;o+=`<rect x="${(oc*7+i)*10+6.5}" y="0" width="7" height="24" fill="${on.has(p)?ON:INK}"/>`;});}
+ if(!mini)o+=`<text x="2" y="38" font-size="6" fill="#6b6f78" font-family="sans-serif">C${lo/12-1}</text>`;
+ return `<svg viewBox="0 0 ${NO*70} 40" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;}
+const DRAW={rec:recSVG,sax:saxSVG,flute:fluteSVG,clar:clarSVG,valve:valveSVG,slide:slideSVG,str:strSVG,fret:fretSVG,boom:boomSVG,bell:bellSVG,orff:orffSVG,piano:pianoSVG};
+const fSVG=f=>DRAW[f.d](f);
+/* size under the notes: width, height, viewBox */
+const SZ={rec:[16,68,'0 0 26 110'],sax:[27,66,'0 0 46 112'],flute:[27,66,'0 0 46 112'],clar:[27,66,'0 0 46 112'],valve:[24,54,'0 0 46 104'],slide:[24,54,'0 0 46 104'],
+ str:[24,56,'0 0 46 108'],fret:[24,56,'0 0 46 106'],boom:[9,38,'0 0 24 104'],bell:[20,26,'0 0 46 60'],orff:[30,23,'0 0 70 54'],piano:[26,15,'0 0 70 40']};
 const anyFing=()=>voices.some(v=>enabled.has(v.id)&&fingOf(v)!=='none');
 function drawFParts(){const box=$('fparts');if(!box)return;box.textContent='';
  voices.forEach(v=>{const row=document.createElement('label');row.className='frow';const t=document.createElement('span');t.textContent=v.name||('Part '+v.id);
@@ -610,21 +692,22 @@ function drawUnder(){if(!fSet.under||!tune)return;const svg=document.querySelect
   const ix=(e.startCharArray||[]).indexOf(m.startChar),els=ix>=0?e.elements[ix]:null,el=els&&els[0];if(!el||done.has(el))continue;done.add(el);
   const cl=el.getAttribute('class')||'',key=(cl.match(/abcjs-l(\d+)/)||[])[1]+'-'+(cl.match(/abcjs-v(\d+)/)||[])[1];
   const st=svg.querySelector(`.abcjs-staff.abcjs-l${key.split('-')[0]}.abcjs-v${key.split('-')[1]}`),nb=el.getBBox(),sb=st?st.getBBox():nb;
-  rowY[key]=Math.max(rowY[key]||0,sb.y+sb.height+14,nb.y+nb.height+6);items.push({v,m,nb,key});}
+  rowY[key]=Math.max(rowY[key]||0,sb.y+sb.height+14,nb.y+nb.height+6);const ch=(e.midiPitches||[]).filter(q=>q.startChar===m.startChar).map(q=>q.pitch);items.push({v,m,nb,key,ch});}
  const layer=document.createElementNS(NS,'g');layer.setAttribute('class','fing-layer');
- for(const it of items){const f=lookup(it.v,it.m.pitch),y=rowY[it.key],cx=it.nb.x+it.nb.width/2,g=document.createElementNS(NS,'g');
+ for(const it of items){const f=lookup(it.v,it.m.pitch,it.ch),y=rowY[it.key],cx=it.nb.x+it.nb.width/2,g=document.createElementNS(NS,'g');
   if(!f||f.none)g.innerHTML=`<text x="${cx}" y="${y+14}" font-size="9" text-anchor="middle" fill="#c62828">no</text>`;
-  else{const w=f.kind==='sax'?27:16,h=f.kind==='sax'?66:68,vb=f.kind==='sax'?'0 0 46 112':'0 0 26 110',inner=fSVG(f).replace(/^<svg[^>]*>|<\/svg>$/g,'');
+  else{const [w,h,vb]=SZ[f.d],inner=(f.d==='piano'?pianoSVG(f,true):fSVG(f)).replace(/^<svg[^>]*>|<\/svg>$/g,'');
    g.innerHTML=`<svg x="${cx-w/2}" y="${y}" width="${w}" height="${h}" viewBox="${vb}">${inner}</svg>`;}
   layer.appendChild(g);}
  svg.appendChild(layer);}
 /* live panel */
 const livePanel={};
-function showFing(v,midi){if(!fSet.live)return;const f=lookup(v,midi);if(!f)return;const p=$('fpanel');p.hidden=false;
+function showFing(v,midi,chord){if(!fSet.live)return;const f=lookup(v,midi,chord);if(!f)return;const p=$('fpanel');p.hidden=false;
  let card=livePanel[v.id];if(!card||!card.isConnected){card=document.createElement('div');card.className='fcard';livePanel[v.id]=card;$('fcards').appendChild(card);}
- const nm=document.createElement('b');nm.textContent=v.name||('Part '+v.id);const nt=document.createElement('span');nt.textContent=noteName(f.w)+(f.kind==='sax'?'':'')+(f.bell?' · close the end':'');
- const pic=document.createElement('div');pic.className='fpic '+f.kind;if(f.none)pic.textContent='Not on this instrument';else pic.innerHTML=fSVG(f);
- card.replaceChildren(nm,nt,pic);}
+ const nm=document.createElement('b');nm.textContent=v.name||('Part '+v.id);const nt=document.createElement('span');nt.textContent=f.d==='piano'?f.keys.map(noteName).join(' '):noteName(f.w);
+ const lb=document.createElement('small');lb.textContent=f.none?'':(f.label||'');
+ const pic=document.createElement('div');pic.className='fpic '+(f.d||'');if(f.none)pic.textContent=f.label?('Not available: '+f.label):'Not on this instrument';else pic.innerHTML=fSVG(f);
+ card.replaceChildren(nm,nt,pic,lb);}
 function clearPanel(){$('fcards').textContent='';for(const k in livePanel)delete livePanel[k];$('fpanel').hidden=true;}
 $('fclose').addEventListener('click',()=>{$('fpanel').hidden=true;});
 $('fSys').value=fSet.sys;$('fUnder').checked=fSet.under;$('fLive').checked=fSet.live;
@@ -632,7 +715,7 @@ $('fSys').addEventListener('change',()=>{fSet.sys=$('fSys').value;saveF();rerend
 $('fUnder').addEventListener('change',()=>{fSet.under=$('fUnder').checked;saveF();rerender();});
 $('fLive').addEventListener('change',()=>{fSet.live=$('fLive').checked;saveF();if(!fSet.live)clearPanel();});
 function noteClick(abcelem){if(!abcelem||!abcelem.midiPitches)return;const v=vById[voiceAt(abcelem.startChar)];if(!v||fingOf(v)==='none')return;
- clearPanel();const was=fSet.live;fSet.live=true;showFing(v,abcelem.midiPitches[0].pitch);fSet.live=was;}
+ clearPanel();const was=fSet.live;fSet.live=true;const ps=abcelem.midiPitches.map(q=>q.pitch);showFing(v,Math.max(...ps),ps);fSet.live=was;}
 
 /* ---------- ABC editor ---------- */
 function setAbc(abc,isSample){$('abc').value=abc;$('sampleTag').hidden=!isSample;arrRanges=null;const ok=render(abc);
