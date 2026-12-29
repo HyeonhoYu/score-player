@@ -1,9 +1,10 @@
 # Score Player
 
-Upload a photo or PDF of sheet music. AI reads the notes, redraws the score and plays it back, lighting up a piano keyboard as it goes.
+Open a MusicXML or ABC score file, or upload a photo or PDF of sheet music for AI to read. The page redraws the score and plays it back, lighting up a piano keyboard as it goes.
 
 ## Features
 
+- **Open score files exactly (no AI).** MusicXML (.musicxml, .xml, compressed .mxl) and ABC files open directly with every note exact. Export MusicXML from MuseScore, Finale, Sibelius, Dorico, Flat or Noteflight, or download it from MuseScore.com. The importer reads parts and piano staves, keys, meters, clefs, accidentals, chords, ties, tuplets, repeats and endings, dynamics, tempo and transposing instruments. Only the first voice on each staff is kept, and grace notes and lyrics are skipped. MIDI is not supported yet.
 - **Read scores with AI.** Photos or PDFs, up to 40 pages, read 3 pages at a time and joined into one score.
 - **Hear each part on its own instrument.** Piano, recorder, flute, violin, cello, clarinet, trumpet, organ or marimba, with an octave setting per part (soprano recorder sounds an octave higher than written).
 - **Practice tools.** Play solo only, accompaniment only, or everything, with tempo from 40% to 160% and looping.
