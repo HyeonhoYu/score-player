@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Score Player</title>
-<meta name="claude:search" content="A web tool that reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. The page is illustrated throughout with a friendly 3D music teacher character who dresses in bright outfits and waves, conducts, plays the tambourine, claps and bows. It can also show fingering diagrams for recorders (Baroque or German), saxophone, flute, clarinet, brass valves and trombone slide positions, strings, guitar, ukulele, Boomwhacker colors, Orff bars, handbells and piano keys, under the notes and live while the music plays. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
+<meta name="claude:search" content="A web tool that reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. The page is illustrated throughout with a friendly 3D music teacher character who dresses in bright outfits and waves, conducts, plays the tambourine, claps and bows. It can also show fingering diagrams for recorders (Baroque or German), saxophone, flute, clarinet, brass valves and trombone slide positions, strings, guitar, ukulele, Boomwhacker colors, Orff bars, handbells and piano keys, under the notes and live while the music plays. Pressing Play can open a big, full-screen score view with adjustable note size that scrolls by itself to follow the music. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
 <link rel="icon" type="image/png" href="chars/icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
@@ -57,11 +57,11 @@ button:disabled{opacity:.45;cursor:default}
 .frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
 .frow select,#fSys{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font-size:16px;width:100%}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}.chk input{width:18px;height:18px;accent-color:var(--acc)}
-.fpanel{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;background:#fff;color:#16171a;border:1px solid #d8d9de;border-radius:14px;box-shadow:0 14px 40px -12px rgba(0,0,0,.4);padding:10px 12px 6px;max-width:calc(100vw - 24px)}
+.fpanel{position:fixed;right:12px;bottom:calc(var(--pbh,76px) + 8px);z-index:6;background:#fff;color:#16171a;border:1px solid #d8d9de;border-radius:14px;box-shadow:0 14px 40px -12px rgba(0,0,0,.4);padding:10px 12px 6px;max-width:calc(100vw - 24px)}
 .fcards{display:flex;gap:16px;overflow-x:auto}.fcard{display:grid;justify-items:center;gap:2px;min-width:74px;font-size:13px;text-align:center}.fcard b{font-size:12px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fpic svg{display:block;height:132px;width:auto}.fpic.piano svg{height:48px}.fpic.orff svg{height:74px}.fpic.bell svg{height:80px}.fcard small{font-size:11px;color:#5d6068;max-width:120px}.fpic{min-height:132px;display:flex;align-items:center;color:#c62828;font-size:12px;max-width:100px}
+.fpic svg{display:block;height:132px;width:auto}.fpic.piano svg{height:48px}.fpic.orff svg{height:74px}.fpic.bell svg{height:80px}.fcard small.pn{margin-top:-2px;font-size:11px}.fcard small{font-size:11px;color:#5d6068;max-width:120px}.fpic{min-height:132px;display:flex;align-items:center;color:#c62828;font-size:12px;max-width:100px}
 .fleg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:11px;color:#5d6068;margin-top:4px}.fleg span{display:inline-flex;align-items:center;gap:3px}.fleg button{margin-left:auto;min-height:28px;padding:0 10px;background:#f1f2f4;color:#16171a;border-color:#d8d9de}
-@media(max-width:600px){.fpanel{bottom:calc(112px + env(safe-area-inset-bottom));right:8px}.fpic svg{height:104px}.fpic{min-height:104px}}
+@media(max-width:600px){.fpanel{right:8px}.fpic svg{height:104px}.fpic{min-height:104px}}
 .bowimg{display:block;height:120px;width:auto;margin:0 auto 6px}
 .felt{height:4px;background:#7a1f2b;border-radius:2px;margin-bottom:6px}
 </style>
@@ -106,6 +106,12 @@ h3{font-size:17px;margin:28px 0 8px}
 .note a,details a{color:var(--acc)}
 .mp3 label{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
 .paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:260px;box-shadow:0 18px 40px -28px rgba(0,0,0,.35)}
+.stage.big{position:fixed;inset:0;z-index:4;background:#fff;overflow-y:auto;padding:0 max(3vw,10px) calc(var(--pbh,76px) + 60px)}
+.stage.big .stagebar .row{gap:6px}.stage.big .stagebar button{min-height:40px;padding:0 12px}
+.stagebar{display:none}.stage.big .stagebar{display:flex;position:sticky;top:0;z-index:2;background:#fff;color:#16171a;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 0;border-bottom:1px solid #e3e4e8;flex-wrap:wrap}
+.stage.big .stagebar b{font:700 20px/1.2 "Gowun Batang",serif}.stage.big .stagebar button{background:#f1f2f4;color:#16171a;border-color:#d8d9de}.stage.big .chk{color:#16171a}
+.stage.big .paper{border:0;box-shadow:none;border-radius:0;padding:4px 0}
+body.bigmode{overflow:hidden}
 .paper .abcjs-cur{fill:var(--acc);stroke:var(--acc)}
 .paper .oor{fill:#d32f2f;stroke:#d32f2f}
 .arow{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px}
@@ -176,7 +182,10 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
     </section>
     <section aria-labelledby="sc">
       <div class="sch"><h2 id="sc">See and hear the score</h2><img src="chars/tambourine.webp?v=2" alt="" width="150" height="300"></div>
-      <div class="paper" id="paper"></div>
+      <div class="stage" id="stage">
+        <div class="stagebar"><b id="stTitle">Score</b><div class="row"><label class="chk"><input type="checkbox" id="bigAuto"> Open on Play</label><button id="zOut" aria-label="Smaller notes">A−</button><button id="zIn" aria-label="Bigger notes">A+</button><button id="stExit" aria-label="Exit big view">Exit</button></div></div>
+        <div class="paper" id="paper"></div>
+      </div>
       <p class="sample" id="sampleTag">Sample score shown until you upload your own: Beethoven's "Ode to Joy" for recorder and piano.</p>
       <details>
         <summary>Edit ABC notation</summary>
@@ -211,6 +220,8 @@ footer a{color:var(--acc)}
     <button id="stop">Back to start</button>
     <label>Tempo <input type="range" id="tempo" min="40" max="160" value="100" aria-label="Tempo percent"><span id="bpmOut">100%</span></label>
     <label><input type="checkbox" id="loop"> Loop</label>
+    <label><input type="checkbox" id="follow" checked> Follow</label>
+    <button id="bigBtn">Big view</button>
   </div>
 </div>
 <footer><img class="bowimg" src="chars/bow.webp?v=2" alt="" width="70" height="200">If this tool helps you, you can <a href="https://buymeacoffee.com/henryyu">buy me a coffee</a> (buymeacoffee.com/henryyu).<br>Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a> by Alexander Holm, CC BY 3.0. Flute, violin, cello, clarinet and trumpet sounds: <a href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a> by Nicholas Brosowsky, CC BY 3.0. Recorder, organ and marimba are synthesized.</footer>
@@ -346,7 +357,9 @@ function drawParts(){const box=$('parts');box.textContent='';
   lab.append(cb,t,s);
   const sel=document.createElement('select');sel.setAttribute('aria-label',(v.name||'Part '+v.id)+' instrument');
   for(const [k,l] of INSTS){const o=document.createElement('option');o.value=k;o.textContent=l;sel.appendChild(o);}
-  sel.value=v.inst;sel.addEventListener('change',()=>{v.inst=sel.value;if(v.inst==='recorder'&&v.oct===0){v.oct=1;oc.value='1';}resetMp3();loadInst(v.inst).catch(()=>{});});
+  sel.value=v.inst;sel.addEventListener('change',()=>{v.inst=sel.value;if(v.inst==='recorder'&&v.oct===0&&!v.tr&&!/alto|tenor|bass/i.test(v.name)){v.oct=1;oc.value='1';}resetMp3();loadInst(v.inst).catch(()=>{});
+   const cur=fingOf(v),map={recorder:/rec$/.test(cur)?cur:'srec',flute:'flute',clarinet:cur==='sax'?'sax':'clar',trumpet:/^(tpt|bart|euph|tuba|horn|tbn)$/.test(cur)?cur:'tpt',violin:cur==='vla'?'vla':'vln',cello:cur==='cb'?'cb':'vc'}[v.inst];
+   if(cur!=='none'&&map&&map!==cur){fingState[v.id+'|'+v.name]=map;rerender();}});
   const oc=document.createElement('select');oc.setAttribute('aria-label',(v.name||'Part '+v.id)+' octave');
   for(const [k,l] of [['-1','8va lower'],['0','As written'],['1','8va higher']]){const o=document.createElement('option');o.value=k;o.textContent=l;oc.appendChild(o);}
   oc.value=String(v.oct);oc.addEventListener('change',()=>{v.oct=+oc.value;resetMp3();});
@@ -368,7 +381,9 @@ function render(abc){
  const pv=parseVoices(abc);const keep=!freshVoices&&voices.map(v=>v.id).join()===pv.list.map(v=>v.id).join();
  const old=vById;pv.list.forEach((v,i)=>{const o=keep&&old[v.id];v.inst=o?o.inst:guessInst(v,i);v.oct=o?o.oct:(v.inst==='recorder'&&!v.tr&&!freshVoices&&!/alto|tenor|bass|treble/i.test(v.name)?1:0);});
  const fv=pv.list.map(v=>fSet.under&&fingOf(v)!=='none'),pre=fv.some(Boolean)?(fv.slice(0,-1).some(Boolean)?'%%sysstaffsep 128\n':'')+'%%staffsep '+(fv[fv.length-1]?168:96)+'\n':'';
- const objs=ABCJS.renderAbc('paper',pre+abc,{responsive:'resize',add_classes:true,paddingtop:8,paddingbottom:pre?96:8,clickListener:noteClick,selectionColor:'#2448d8'});
+ const ro={responsive:'resize',add_classes:true,paddingtop:8,paddingbottom:pre?96:8,clickListener:noteClick,selectionColor:'#2448d8'};
+ if(big){const W=Math.max(200,Math.round(($('stage').clientWidth-24)/(1.3*view.zoom)));ro.staffwidth=W;ro.wrap={minSpacing:1.5,maxSpacing:2.7,preferredMeasuresPerLine:Math.max(1,Math.round(W/170))};}
+ const objs=ABCJS.renderAbc('paper',pre+abc,ro);
  tune=objs&&objs[0];
  if(!(tune&&tune.lines&&tune.lines.length)){tune=null;setStatus('Could not draw this score. Please check the ABC notation.',true);return false;}
  try{tune.setUpAudio();}catch(e){}
@@ -389,6 +404,7 @@ function onEvent(ev){
  if(!ev){clearCur();if($('loop').checked&&playing){setTimeout(()=>{if(playing){makeTimer();timer.start();}},250);}else{playing=false;timer=null;syncBtn();}return;}
  clearCur();
  for(const grp of ev.elements||[])for(const el of grp){el.classList.add('abcjs-cur');curEls.push(el);}
+ follow(curEls[0]);
  const c=audio();
  for(const m of ev.midiPitches||[]){const v=vById[voiceAt(m.startChar??ev.startChar)];if(!v||!enabled.has(v.id))continue;
   const ms=noteMs(m),p=m.pitch+12*v.oct;voiceNote(c,master,c.currentTime+.01,p,ms/1000,(m.volume||90)/127,v.inst);lightKey(p,ms);if(fingOf(v)!=='none')showFing(v,m.pitch,(ev.midiPitches||[]).filter(q=>q.startChar===m.startChar).map(q=>q.pitch));}}
@@ -398,9 +414,28 @@ async function ensureSounds(){if(usedInsts().every(k=>ready[k]))return;
  if(!usedInsts().every(k=>ready[k]))setStatus('Some instrument sounds failed to load, so basic sounds are used instead.',true);}
 async function startPlay(){if(!tune)return;audio();await ensureSounds();if(!timer)makeTimer();timer.start();playing=true;syncBtn();}
 function pausePlay(){if(timer)timer.pause();playing=false;syncBtn();}
-function stopPlay(){if(timer){timer.stop();timer=null;}playing=false;clearCur();syncBtn();if($('fpanel'))clearPanel();}
+function stopPlay(){lastLine=null;if(timer){timer.stop();timer=null;}playing=false;clearCur();syncBtn();if($('fpanel'))clearPanel();}
 function syncBtn(){const b=$('play');b.textContent=playing?'Pause':'Play';b.setAttribute('aria-label',b.textContent);const av=$('pAv');if(av)av.src=playing?'chars/clap-head.webp?v=2':'chars/point-head.webp?v=2';}
-$('play').addEventListener('click',()=>playing?pausePlay():startPlay());
+$('play').addEventListener('click',()=>{if(playing)return pausePlay();if(!timer&&!big&&view.auto)setBig(true);startPlay();});
+/* big view and follow */
+let big=false,lastLine=null,view={zoom:1,auto:true};try{Object.assign(view,JSON.parse(localStorage.getItem('scorePlayer.view')||'{}'));}catch(e){}
+function saveView(){try{localStorage.setItem('scorePlayer.view',JSON.stringify(view));}catch(e){}}
+$('bigAuto').checked=view.auto;$('bigAuto').addEventListener('change',()=>{view.auto=$('bigAuto').checked;saveView();});
+function keepPlaying(fn){const was=playing,pct=was&&timer&&timer.lastMoment?timer.currentMillisecond()/timer.lastMoment:0;fn();lastLine=null;
+ if(was)startPlay().then(()=>{if(timer&&pct)try{timer.setProgress(pct);}catch(e){}});}
+function setBig(on){if(on===big)return;keepPlaying(()=>{big=on;$('stage').classList.toggle('big',on);document.body.classList.toggle('bigmode',on);
+ $('bigBtn').textContent=on?'Normal view':'Big view';$('stTitle').textContent=(tune&&tune.metaText&&tune.metaText.title)||'Score';rerender();if(!on)$('paper').scrollIntoView({block:'start'});});}
+$('bigBtn').addEventListener('click',()=>setBig(!big));$('stExit').addEventListener('click',()=>setBig(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&big)setBig(false);});
+const zoomBy=k=>{view.zoom=Math.min(2.4,Math.max(.6,+(view.zoom*k).toFixed(2)));saveView();keepPlaying(rerender);};
+$('zIn').addEventListener('click',()=>zoomBy(1.2));$('zOut').addEventListener('click',()=>zoomBy(1/1.2));
+let rzT=0;window.addEventListener('resize',()=>{if(!big)return;clearTimeout(rzT);rzT=setTimeout(()=>keepPlaying(rerender),300);});
+{const pl=document.querySelector('.player'),setH=()=>document.documentElement.style.setProperty('--pbh',pl.offsetHeight+'px');setH();new ResizeObserver(setH).observe(pl);}
+const smooth=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+function follow(el){if(!el||!$('follow').checked)return;const m=(el.getAttribute('class')||'').match(/abcjs-l(\d+)/),ln=m?m[1]:'0';if(ln===lastLine)return;lastLine=ln;
+ const sys=document.querySelector('#paper .abcjs-staff-wrapper.abcjs-l'+ln)||el,r=sys.getBoundingClientRect();
+ if(big){const st=$('stage'),bar=st.querySelector('.stagebar').offsetHeight;st.scrollTo({top:st.scrollTop+r.top-st.getBoundingClientRect().top-bar-14,behavior:smooth()});}
+ else window.scrollTo({top:window.scrollY+r.top-90,behavior:smooth()});}
 $('stop').addEventListener('click',stopPlay);
 $('tempo').addEventListener('input',updateBpm);
 $('tempo').addEventListener('change',()=>{if(!tune)return;const was=playing;stopPlay();resetMp3();if(was)startPlay();});
@@ -683,7 +718,10 @@ const anyFing=()=>voices.some(v=>enabled.has(v.id)&&fingOf(v)!=='none');
 function drawFParts(){const box=$('fparts');if(!box)return;box.textContent='';
  voices.forEach(v=>{const row=document.createElement('label');row.className='frow';const t=document.createElement('span');t.textContent=v.name||('Part '+v.id);
   const s=document.createElement('select');s.setAttribute('aria-label',(v.name||'Part '+v.id)+' fingering');opts(s,FK,fingOf(v));
-  s.addEventListener('change',()=>{fingState[v.id+'|'+v.name]=s.value;rerender();});row.append(t,s);box.appendChild(row);});}
+  s.addEventListener('change',()=>{const k=s.value;fingState[v.id+'|'+v.name]=k;const snd=FSOUND[k];
+   if(snd){v.inst=snd;if(k==='srec'&&!v.tr)v.oct=1;else if(/^(arec|trec)$/.test(k))v.oct=0;loadInst(snd).catch(()=>{});}rerender();});row.append(t,s);box.appendChild(row);});}
+const FSOUND={srec:'recorder',arec:'recorder',trec:'recorder',brec:'recorder',flute:'flute',clar:'clarinet',sax:'clarinet',tpt:'trumpet',bart:'trumpet',euph:'trumpet',tuba:'trumpet',horn:'trumpet',tbn:'trumpet',
+ vln:'violin',vla:'violin',vc:'cello',cb:'cello',gtr:'piano',uke:'piano',piano:'piano',boom:'marimba',orff:'marimba',bell:'marimba'};
 function rerender(){const was=arrRanges;render(curAbc);if(was){arrRanges=was;markRange();}}
 /* diagrams under the notes: one even row under each staff */
 function drawUnder(){if(!fSet.under||!tune)return;const svg=document.querySelector('#paper svg');if(!svg)return;
@@ -704,10 +742,10 @@ function drawUnder(){if(!fSet.under||!tune)return;const svg=document.querySelect
 const livePanel={};
 function showFing(v,midi,chord){if(!fSet.live)return;const f=lookup(v,midi,chord);if(!f)return;const p=$('fpanel');p.hidden=false;
  let card=livePanel[v.id];if(!card||!card.isConnected){card=document.createElement('div');card.className='fcard';livePanel[v.id]=card;$('fcards').appendChild(card);}
- const nm=document.createElement('b');nm.textContent=v.name||('Part '+v.id);const nt=document.createElement('span');nt.textContent=f.d==='piano'?f.keys.map(noteName).join(' '):noteName(f.w);
+ const nm=document.createElement('b');nm.textContent=(FK.find(x=>x[0]===f.kind)||[,''])[1];const pn=document.createElement('small');pn.className='pn';pn.textContent=v.name||('Part '+v.id);const nt=document.createElement('span');nt.textContent=f.d==='piano'?f.keys.map(noteName).join(' '):noteName(f.w);
  const lb=document.createElement('small');lb.textContent=f.none?'':(f.label||'');
  const pic=document.createElement('div');pic.className='fpic '+(f.d||'');if(f.none)pic.textContent=f.label?('Not available: '+f.label):'Not on this instrument';else pic.innerHTML=fSVG(f);
- card.replaceChildren(nm,nt,pic,lb);}
+ card.replaceChildren(nm,pn,nt,pic,lb);}
 function clearPanel(){$('fcards').textContent='';for(const k in livePanel)delete livePanel[k];$('fpanel').hidden=true;}
 $('fclose').addEventListener('click',()=>{$('fpanel').hidden=true;});
 $('fSys').value=fSet.sys;$('fUnder').checked=fSet.under;$('fLive').checked=fSet.live;
