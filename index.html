@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Score Player</title>
-<meta name="claude:search" content="A web tool that opens MusicXML or ABC score files exactly, or reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. The page is illustrated throughout with a friendly 3D music teacher character who dresses in bright outfits and waves, conducts, plays the tambourine, claps and bows. It can also show fingering diagrams for recorders (Baroque or German), saxophone, flute, clarinet, brass valves and trombone slide positions, strings, guitar, ukulele, Boomwhacker colors, Orff bars, handbells and piano keys, under the notes and live while the music plays. Pressing Play can open a big, full-screen score view with adjustable note size that scrolls by itself to follow the music. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
+<meta name="claude:search" content="A web tool that opens MusicXML or ABC score files exactly, or reads a photo or PDF of sheet music with AI, redraws the score and plays it back while lighting up a piano keyboard. Long PDFs are read a few pages at a time, each part such as a recorder solo or piano accompaniment gets its own real instrument sound, the checked parts can be saved as an MP3 accompaniment track, and the whole piece can be arranged or transposed for other instruments, such as clarinets and horn rewritten for alto and bass recorders, with out-of-range notes shown in red. The page is illustrated throughout with a friendly 3D music teacher character who dresses in bright outfits and waves, conducts, plays the tambourine, claps and bows. It can also show fingering diagrams for recorders (Baroque or German), saxophone, flute, clarinet, brass valves and trombone slide positions, strings, guitar, ukulele, Boomwhacker colors, Orff bars, handbells and piano keys, under the notes and live while the music plays. Tapping a note starts playback from there, and a start and end note can mark a section to repeat for practice. Pressing Play can open a big, full-screen score view with adjustable note size that scrolls by itself to follow the music. Similar to a sheet music reader, OMR player or practice accompaniment maker.">
 <link rel="icon" type="image/png" href="chars/icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
@@ -118,6 +118,8 @@ h3{font-size:17px;margin:28px 0 8px}
 .stage.big .stagebar b{font:700 20px/1.2 "Gowun Batang",serif}.stage.big .stagebar button{background:#f1f2f4;color:#16171a;border-color:#d8d9de}.stage.big .chk{color:#16171a}
 .stage.big .paper{border:0;box-shadow:none;border-radius:0;padding:4px 0}
 body.bigmode{overflow:hidden}
+.paper .mark-a{fill:#0a8a4a;stroke:#0a8a4a}.paper .mark-b{fill:#d9822b;stroke:#d9822b}
+.secchip{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#fff;background:#1f3b2c;border:1px solid #2f6b4a;border-radius:12px;padding:3px 4px 3px 10px}.secchip button{min-height:34px;padding:0 10px;font-size:14px}
 .paper .abcjs-cur{fill:var(--acc);stroke:var(--acc)}
 .paper .oor{fill:#d32f2f;stroke:#d32f2f}
 .arow{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px}
@@ -206,6 +208,7 @@ textarea{width:100%;min-height:200px;margin:10px 0;border:1px solid var(--line);
         <div class="stagebar"><b id="stTitle">Score</b><div class="row"><label class="chk"><input type="checkbox" id="bigAuto"> Open on Play</label><button id="zOut" aria-label="Smaller notes">A−</button><button id="zIn" aria-label="Bigger notes">A+</button><button id="stExit" aria-label="Exit big view">Exit</button></div></div>
         <div class="paper" id="paper"></div>
       </div>
+      <p class="note" style="margin:8px 0 0"><b>Practice tip:</b> tap any note to start playing from there. Press <b>Set end</b> and tap a later note to mark a section, then turn on <b>Loop</b> to repeat just that part.</p>
       <p class="sample" id="sampleTag">Sample score shown until you upload your own: Beethoven's "Ode to Joy" for recorder and piano.</p>
       <details>
         <summary>Edit ABC notation</summary>
@@ -242,6 +245,7 @@ footer a{color:var(--acc)}
     <label><input type="checkbox" id="loop"> Loop</label>
     <label><input type="checkbox" id="follow" checked> Follow</label>
     <button id="bigBtn">Big view</button>
+    <span class="secchip" id="secChip" hidden><span id="secTxt"></span><button id="secEnd">Set end</button><button id="secClear" aria-label="Clear start and end">Clear</button></span>
   </div>
 </div>
 <footer><img class="bowimg" src="chars/bow.webp?v=2" alt="" width="70" height="200">If this tool helps you, you can <a href="https://buymeacoffee.com/henryyu">buy me a coffee</a> (buymeacoffee.com/henryyu).<br>Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a> by Alexander Holm, CC BY 3.0. Flute, violin, cello, clarinet and trumpet sounds: <a href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a> by Nicholas Brosowsky, CC BY 3.0. Recorder, organ and marimba are synthesized.</footer>
@@ -401,7 +405,7 @@ function render(abc){
  const pv=parseVoices(abc);const keep=!freshVoices&&voices.map(v=>v.id+'|'+v.name).join()===pv.list.map(v=>v.id+'|'+v.name).join();
  const old=vById;pv.list.forEach((v,i)=>{const o=keep&&old[v.id];v.inst=o?o.inst:guessInst(v,i);v.oct=o?o.oct:(v.inst==='recorder'&&!v.tr&&!freshVoices&&!/alto|tenor|bass|treble/i.test(v.name)?1:0);});
  const fv=pv.list.map(v=>fSet.under&&fingOf(v)!=='none'),pre=fv.some(Boolean)?(fv.slice(0,-1).some(Boolean)?'%%sysstaffsep 128\n':'')+'%%staffsep '+(fv[fv.length-1]?168:96)+'\n':'';
- const ro={responsive:'resize',add_classes:true,paddingtop:8,paddingbottom:pre?96:8,clickListener:noteClick,selectionColor:'#2448d8'};
+ const ro={responsive:'resize',add_classes:true,paddingtop:8,paddingbottom:pre?96:8,clickListener:noteClick,selectionColor:'#0a8a4a'};
  if(big){const W=Math.max(200,Math.round(($('stage').clientWidth-24)/(1.3*view.zoom)));ro.staffwidth=W;ro.wrap={minSpacing:1.5,maxSpacing:2.7,preferredMeasuresPerLine:Math.max(1,Math.round(W/170))};}
  const objs=ABCJS.renderAbc('paper',pre+abc,ro);
  tune=objs&&objs[0];
@@ -410,6 +414,7 @@ function render(abc){
  charShift=pre.length;curAbc=abc;baseBpm=(tune.getBpm&&tune.getBpm())||100;updateBpm();
  voices=pv.list;vById={};for(const v of voices)vById[v.id]=v;voiceRanges=pv.ranges;if(!keep)enabled=new Set(voices.map(v=>v.id));drawParts();drawFParts();
  try{drawUnder();}catch(e){}
+ try{drawMarks();}catch(e){}
  resetMp3();
  try{localStorage.setItem('scorePlayer.abc',abc);}catch(e){}
  return true;}
@@ -421,7 +426,9 @@ function timing(){const qpm=baseBpm*(+$('tempo').value)/100;
 function noteMs(m){const d=m.durationInMeasures!=null?m.durationInMeasures*msPerMeasure:(m.duration||.25)*msPerWhole;return isFinite(d)&&d>0?d:400;}
 function makeTimer(){const {qpm}=timing();timer=new ABCJS.TimingCallbacks(tune,{qpm,eventCallback:onEvent});}
 function onEvent(ev){
- if(!ev){clearCur();if($('loop').checked&&playing){setTimeout(()=>{if(playing){makeTimer();timer.start();}},250);}else{playing=false;timer=null;syncBtn();}return;}
+ if(!ev){clearCur();if($('loop').checked&&playing){setTimeout(()=>{if(playing){makeTimer();timer.start();if(sec.a)timer.setProgress(sec.a.frac);}},250);}else{playing=false;timer=null;syncBtn();}return;}
+ if(sec.b&&timer&&ev.milliseconds>=sec.b.frac*timer.lastMoment-1){clearCur();
+  if($('loop').checked){const t=timer;setTimeout(()=>{if(playing&&t===timer)t.setProgress(sec.a?sec.a.frac:0);},180);}else setTimeout(()=>{stopPlay();},0);return;}
  clearCur();
  for(const grp of ev.elements||[])for(const el of grp){el.classList.add('abcjs-cur');curEls.push(el);}
  follow(curEls[0]);
@@ -432,7 +439,7 @@ function loadStatus(n,total){const b=$('play');if(n<total){b.textContent=`Loadin
 async function ensureSounds(){if(usedInsts().every(k=>ready[k]))return;
  const b=$('play');b.disabled=true;try{await loadUsed(loadStatus);}finally{b.disabled=false;syncBtn();}
  if(!usedInsts().every(k=>ready[k]))setStatus('Some instrument sounds failed to load, so basic sounds are used instead.',true);}
-async function startPlay(){if(!tune)return;audio();await ensureSounds();if(!timer)makeTimer();timer.start();playing=true;syncBtn();}
+async function startPlay(){if(!tune)return;audio();await ensureSounds();const fresh=!timer;if(fresh)makeTimer();timer.start();if(fresh&&sec.a){clearCur();timer.setProgress(sec.a.frac);}playing=true;syncBtn();}
 function pausePlay(){if(timer)timer.pause();playing=false;syncBtn();}
 function stopPlay(){lastLine=null;if(timer){timer.stop();timer=null;}playing=false;clearCur();syncBtn();if($('fpanel'))clearPanel();}
 function syncBtn(){const b=$('play');b.textContent=playing?'Pause':'Play';b.setAttribute('aria-label',b.textContent);const av=$('pAv');if(av)av.src=playing?'chars/clap-head.webp?v=2':'chars/point-head.webp?v=2';}
@@ -597,7 +604,7 @@ function markRange(){if(!arrRanges||!tune)return 0;let n=0;
 $('arrGo').addEventListener('click',()=>{const msg=$('arrMsg');
  if(!origAbc){msg.textContent='Load a score first.';return;}
  try{const r=arrange();if(r.err){msg.textContent=r.err;return;}
-  freshVoices=true;const keepOrig=origAbc;$('abc').value=r.abc;$('sampleTag').hidden=true;render(r.abc);origAbc=keepOrig;freshVoices=false;
+  sec={a:null,b:null,mode:'a'};freshVoices=true;const keepOrig=origAbc;$('abc').value=r.abc;$('sampleTag').hidden=true;render(r.abc);origAbc=keepOrig;freshVoices=false;
   const n=markRange();$('arrBack').hidden=false;
   msg.textContent=(r.g?`Moved ${r.g>0?'up':'down'} a ${IVL[Math.abs(r.g)]}. `:'Kept the same key. ')+(n?`${n} note${n>1?'s are':' is'} outside the new instruments' range and shown in red. Try another key or instrument, or fix them under "Edit ABC notation".`:'Every note fits the new instruments.');
  }catch(e){msg.textContent='Could not arrange this score. Check the ABC notation and try again.';}});
@@ -775,7 +782,7 @@ $('fSys').value=fSet.sys;$('fUnder').checked=fSet.under;$('fLive').checked=fSet.
 $('fSys').addEventListener('change',()=>{fSet.sys=$('fSys').value;saveF();rerender();});
 $('fUnder').addEventListener('change',()=>{fSet.under=$('fUnder').checked;saveF();rerender();});
 $('fLive').addEventListener('change',()=>{fSet.live=$('fLive').checked;saveF();if(!fSet.live)clearPanel();});
-function noteClick(abcelem){if(!abcelem||!abcelem.midiPitches)return;const v=vById[voiceAt(abcelem.startChar)];if(!v||fingOf(v)==='none')return;
+function noteClick(abcelem){if(!abcelem)return;if(abcelem.startChar!=null&&(abcelem.el_type==='note'||abcelem.midiPitches||abcelem.rest))setMarker(abcelem.startChar-charShift);if(!abcelem.midiPitches)return;const v=vById[voiceAt(abcelem.startChar)];if(!v||fingOf(v)==='none')return;
  clearPanel();const was=fSet.live;fSet.live=true;const ps=abcelem.midiPitches.map(q=>q.pitch);showFing(v,Math.max(...ps),ps);fSet.live=was;}
 
 /* ---------- MusicXML / MXL / ABC file import (no AI) ---------- */
@@ -872,8 +879,25 @@ $('dataFile').addEventListener('change',e=>{if(e.target.files[0])openDataFile(e.
 {const dd=$('dataDrop');['dragenter','dragover'].forEach(t=>dd.addEventListener(t,e=>{e.preventDefault();dd.classList.add('over');}));
  ['dragleave','drop'].forEach(t=>dd.addEventListener(t,e=>{e.preventDefault();dd.classList.remove('over');}));dd.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)openDataFile(f);});}
 
+/* ---------- start point and repeat section ---------- */
+let sec={a:null,b:null,mode:'a'};
+const tcNow=()=>timer||(tune?new ABCJS.TimingCallbacks(tune,{qpm:baseBpm*(+$('tempo').value)/100}):null);
+function evAt(tc,ch){const evs=(tc.noteTimings||[]).filter(e=>e.type!=='end');const i=evs.findIndex(e=>(e.startCharArray||[]).some(c=>c-charShift===ch));return i<0?null:{evs,i,e:evs[i]};}
+function drawMarks(){document.querySelectorAll('#paper .mark-a,#paper .mark-b').forEach(e=>e.classList.remove('mark-a','mark-b'));if(!tune)return;const tc=tcNow();if(!tc)return;
+ for(const [k,cls] of [['a','mark-a'],['b','mark-b']]){const m=sec[k];if(!m)continue;const f=evAt(tc,m.ch);if(!f)continue;const ix=f.e.startCharArray.findIndex(c=>c-charShift===m.ch);
+  for(const el of (f.e.elements[ix]||[]))el.classList.add(cls);}
+ const chip=$('secChip');chip.hidden=!sec.a;if(sec.a)$('secTxt').textContent=sec.b?`Bars ${sec.a.bar}–${sec.b.bar}`:`From bar ${sec.a.bar}`;
+ $('secEnd').textContent=sec.mode==='b'?'Tap the last note…':sec.b?'Change end':'Set end';$('secEnd').classList.toggle('pri',sec.mode==='b');}
+function setMarker(ch){const tc=tcNow();if(!tc)return;const f=evAt(tc,ch);if(!f)return;const total=tc.lastMoment||1,ms=f.e.milliseconds,bar=(f.e.measureNumber||0)+1;
+ if(sec.mode==='b'&&sec.a&&ms>=sec.a.frac*total-1){const nx=f.evs.slice(f.i+1).find(x=>x.milliseconds>ms);sec.b={ch,bar,frac:(nx?nx.milliseconds:total)/total};sec.mode='a';}
+ else{sec.a={ch,bar,frac:ms/total};sec.mode='a';if(sec.b&&sec.b.frac<=sec.a.frac)sec.b=null;if(playing&&timer){clearCur();timer.setProgress(sec.a.frac);}}
+ drawMarks();}
+function clearSec(){sec={a:null,b:null,mode:'a'};drawMarks();}
+$('secEnd').addEventListener('click',()=>{sec.mode=sec.mode==='b'?'a':'b';drawMarks();});
+$('secClear').addEventListener('click',clearSec);
+
 /* ---------- ABC editor ---------- */
-function setAbc(abc,isSample){$('abc').value=abc;$('sampleTag').hidden=!isSample;arrRanges=null;const ok=render(abc);
+function setAbc(abc,isSample){sec={a:null,b:null,mode:'a'};$('abc').value=abc;$('sampleTag').hidden=!isSample;arrRanges=null;const ok=render(abc);
  if(ok){origAbc=abc;origVoices=voices.map(v=>({id:v.id,name:v.name,tr:v.tr,trVal:v.trVal}));for(const k in arrState)if(!origVoices.some(v=>v.id+'|'+v.name===k))delete arrState[k];drawArr();$('arrBack').hidden=true;$('arrMsg').textContent='';}return ok;}
 $('apply').addEventListener('click',()=>{if(setAbc($('abc').value,false))setStatus('Your edits were applied.');});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('abc').value);$('copyMsg').textContent='Copied.';}catch(e){$('abc').select();$('copyMsg').textContent='Selected. Copy it manually.';}});
