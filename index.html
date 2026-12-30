@@ -462,7 +462,7 @@ function loadStatus(n,total){const b=$('play');if(n<total){b.textContent=`Loadin
 async function ensureSounds(){if(usedInsts().every(k=>ready[k]))return;
  const b=$('play');b.disabled=true;try{await loadUsed(loadStatus);}finally{b.disabled=false;syncBtn();}
  if(!usedInsts().every(k=>ready[k]))setStatus('Some instrument sounds failed to load, so basic sounds are used instead.',true);}
-async function startPlay(){if(!tune)return;audio();await ensureSounds();const fresh=!timer;if(fresh)makeTimer();timer.start();if(fresh&&sec.a){clearCur();timer.setProgress(sec.a.frac);}playing=true;syncBtn();}
+async function startPlay(){if(!tune)return;audio();await ensureSounds();const fresh=!timer;if(fresh)makeTimer();timer.start();if((fresh||sec.jump)&&sec.a){clearCur();timer.setProgress(sec.a.frac);}sec.jump=false;playing=true;syncBtn();}
 function pausePlay(){if(timer)timer.pause();playing=false;syncBtn();}
 function stopPlay(){lastLine=null;if(timer){timer.stop();timer=null;}playing=false;clearCur();syncBtn();if($('fpanel'))clearPanel();}
 function syncBtn(){const b=$('play');b.textContent=playing?'Pause':'Play';b.setAttribute('aria-label',b.textContent);const av=$('pAv');if(av)av.src=playing?'chars/clap-head.webp?v=2':'chars/point-head.webp?v=2';}
@@ -913,7 +913,7 @@ function drawMarks(){document.querySelectorAll('#paper .mark-a,#paper .mark-b').
  $('secEnd').textContent=sec.mode==='b'?'Tap the last note…':sec.b?'Change end':'Set end';$('secEnd').classList.toggle('pri',sec.mode==='b');}
 function setMarker(ch){const tc=tcNow();if(!tc)return;const f=evAt(tc,ch);if(!f)return;const total=tc.lastMoment||1,ms=f.e.milliseconds,bar=(f.e.measureNumber||0)+1;
  if(sec.mode==='b'&&sec.a&&ms>=sec.a.frac*total-1){const nx=f.evs.slice(f.i+1).find(x=>x.milliseconds>ms);sec.b={ch,bar,frac:(nx?nx.milliseconds:total)/total};sec.mode='a';}
- else{sec.a={ch,bar,frac:ms/total};sec.mode='a';if(sec.b&&sec.b.frac<=sec.a.frac)sec.b=null;if(playing&&timer){clearCur();timer.setProgress(sec.a.frac);}}
+ else{sec.a={ch,bar,frac:ms/total};sec.mode='a';if(sec.b&&sec.b.frac<=sec.a.frac)sec.b=null;if(playing&&timer){clearCur();timer.setProgress(sec.a.frac);}else sec.jump=true;}
  drawMarks();}
 function clearSec(){sec={a:null,b:null,mode:'a'};drawMarks();}
 $('secEnd').addEventListener('click',()=>{sec.mode=sec.mode==='b'?'a':'b';drawMarks();});
